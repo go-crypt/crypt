@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/origin"
 	"github.com/go-crypt/crypt/internal/validate"
 )
 
@@ -40,6 +41,8 @@ func Decode(encodedDigest string) (digest algorithm.Digest, err error) {
 	if digest, err = decode(parts); err != nil {
 		return nil, fmt.Errorf(algorithm.ErrFmtDigestDecode, AlgName, err)
 	}
+
+	origin.Set(digest, encodedDigest)
 
 	return digest, nil
 }

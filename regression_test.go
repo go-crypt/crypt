@@ -133,15 +133,16 @@ type stubDigest struct {
 	name string
 }
 
-func (d *stubDigest) Describe() algorithm.Description         { return algorithm.Description{} }
-func (d *stubDigest) Encode() string                          { return d.name }
-func (d *stubDigest) String() string                          { return d.name }
-func (d *stubDigest) Key() []byte                             { return nil }
-func (d *stubDigest) Salt() []byte                            { return nil }
-func (d *stubDigest) Match(string) bool                       { return false }
-func (d *stubDigest) MatchBytes([]byte) bool                  { return false }
-func (d *stubDigest) MatchAdvanced(string) (bool, error)      { return false, nil }
-func (d *stubDigest) MatchBytesAdvanced([]byte) (bool, error) { return false, nil }
+func (d *stubDigest) Describe() algorithm.Description           { return algorithm.Description{} }
+func (d *stubDigest) EncodeAs(algorithm.Format) (string, error) { return d.Encode(), nil }
+func (d *stubDigest) Encode() string                            { return d.name }
+func (d *stubDigest) String() string                            { return d.name }
+func (d *stubDigest) Key() []byte                               { return nil }
+func (d *stubDigest) Salt() []byte                              { return nil }
+func (d *stubDigest) Match(string) bool                         { return false }
+func (d *stubDigest) MatchBytes([]byte) bool                    { return false }
+func (d *stubDigest) MatchAdvanced(string) (bool, error)        { return false, nil }
+func (d *stubDigest) MatchBytesAdvanced([]byte) (bool, error)   { return false, nil }
 
 func newStubDecodeFunc(name string) algorithm.DecodeFunc {
 	return func(encodedDigest string) (algorithm.Digest, error) {

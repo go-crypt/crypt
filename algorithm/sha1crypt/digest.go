@@ -7,10 +7,15 @@ import (
 	"github.com/go-crypt/x/crypt"
 
 	"github.com/go-crypt/crypt/algorithm"
+	"github.com/go-crypt/crypt/internal/origin"
 )
+
+type source = origin.Origin
 
 // Digest is a algorithm.Digest which handles sha1crypt hashes.
 type Digest struct {
+	source
+
 	iterations uint32
 
 	i bool
@@ -44,14 +49,34 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	return subtle.ConstantTimeCompare(d.key, crypt.KeySHA1Crypt(passwordBytes, d.salt, d.iterations)) == 1, nil
 }
 
-// Encode returns the encoded form of this sha1crypt.Digest.
+// Encode returns the exact encoded digest this sha1crypt.Digest was decoded from. If it was not decoded this is the same as
+// using EncodeAs with algorithm.FormatCanonical.
 func (d *Digest) Encode() string {
+	return origin.Encode(d.source, d.canonical())
+}
+
+// EncodeAs returns the encoded form of this sha1crypt.Digest in a specific algorithm.Format. It returns an error which wraps
+// algorithm.ErrFormatUnsupported if this digest can't be represented in the format.
+func (d *Digest) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	return origin.EncodeAs(d, d.source, format, algorithm.FormatMCF, AlgName, d.canonical())
+}
+
+func (d *Digest) canonical() string {
 	return fmt.Sprintf(EncodingFmt,
 		d.iterations, d.salt, d.key,
 	)
 }
 
-// String returns the storable format of the sha1crypt.Digest encoded hash.
+// WithOrigin returns a copy of this Digest with the encoded digest it was decoded from. It's only for internal use.
+func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	c := *d
+
+	c.SetOrigin(encoded)
+
+	return &c
+}
+
+// String returns the same value as Encode.
 func (d *Digest) String() string {
 	return d.Encode()
 }

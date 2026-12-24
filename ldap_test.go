@@ -27,7 +27,11 @@ func TestDecodeLDAP(t *testing.T) {
 			digest, err := decoder.Decode(tc.have)
 			require.NoError(t, err)
 
-			assert.Equal(t, tc.expected, digest.Encode())
+			assert.Equal(t, tc.have, digest.Encode())
+
+			canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, canonical)
 			assert.True(t, digest.Match(tc.password))
 			assert.False(t, digest.Match("invalid"))
 

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/go-crypt/crypt/algorithm"
+	"github.com/go-crypt/crypt/internal/origin"
 )
 
 // RegisterDecoder registers the decoder for every variant with the algorithm.DecoderRegister.
@@ -51,6 +52,8 @@ func DecodeVariant(v Variant) func(encodedDigest string) (digest algorithm.Diges
 		if digest, err = decode(v, encodedDigest); err != nil {
 			return nil, fmt.Errorf(algorithm.ErrFmtDigestDecode, AlgName, err)
 		}
+
+		origin.Set(digest, encodedDigest)
 
 		return digest, nil
 	}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/origin"
 )
 
 // RegisterDecoder the decoder with the algorithm.DecoderRegister.
@@ -90,8 +91,7 @@ func RegisterDecoderSHA512(r algorithm.DecoderRegister) (err error) {
 //
 // The cost can either be just the iterations i.e. $pbkdf2-sha256$310000$<salt>$<key> where the salt and key have the
 // adapted base64 encoding, or the PHC string format parameters i.e. $pbkdf2-sha256$i=310000,l=32$<salt>$<key> where the
-// salt and key have the standard base64 encoding and the l parameter is optional. The Encode method of the resulting
-// digest always uses the former.
+// salt and key have the standard base64 encoding and the l parameter is optional.
 func Decode(encodedDigest string) (digest algorithm.Digest, err error) {
 	return DecodeVariant(VariantNone)(encodedDigest)
 }
@@ -116,6 +116,8 @@ func DecodeVariant(v Variant) func(encodedDigest string) (digest algorithm.Diges
 		if digest, err = decode(variant, parts); err != nil {
 			return nil, fmt.Errorf(algorithm.ErrFmtDigestDecode, AlgName, err)
 		}
+
+		origin.Set(digest, encodedDigest)
 
 		return digest, nil
 	}

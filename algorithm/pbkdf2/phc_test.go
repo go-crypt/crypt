@@ -31,12 +31,21 @@ func TestDecodePHCParameters(t *testing.T) {
 			assert.True(t, digest.Match("password"))
 			assert.False(t, digest.Match("invalid"))
 
-			encoded := digest.Encode()
-			assert.NotContains(t, encoded, "i=")
+			assert.Equal(t, tc.have, digest.Encode())
 
-			again, err := Decode(encoded)
-			require.NoError(t, err)
-			assert.Equal(t, digest, again)
+			for _, format := range []algorithm.Format{algorithm.FormatCanonical, algorithm.FormatMCF, algorithm.FormatPHC} {
+				encoded, err := digest.EncodeAs(format)
+				require.NoError(t, err)
+				assert.Equal(t, format == algorithm.FormatPHC, strings.Contains(encoded, "$i="))
+
+				again, err := Decode(encoded)
+				require.NoError(t, err)
+				assert.True(t, again.Match("password"))
+
+				if format == algorithm.FormatPHC && strings.Contains(tc.have, ",l=") {
+					assert.Equal(t, tc.have, encoded)
+				}
+			}
 		})
 	}
 }

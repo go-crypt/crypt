@@ -7,6 +7,7 @@ import (
 	"log/slog"
 
 	"github.com/go-crypt/crypt/algorithm"
+	"github.com/go-crypt/crypt/internal/origin"
 )
 
 // NewDigest wraps an algorithm.Digest in the convenience layer of the crypt.Digest.
@@ -76,6 +77,10 @@ type NullDigest = NullDigestOf[GlobalDecoder]
 // The zero value of D is used to decode, so D should be a type which works without being initialized such as an empty
 // struct. As the decoder is part of the type it can't be omitted by mistake, regardless of where the value is nested. This
 // makes it possible to restrict what can be decoded from an untrusted source, for example with Decoder.DecodeWithPolicy.
+//
+// If D also implements algorithm.Format then it's used by the Value, MarshalText, and MarshalBinary methods, which makes it
+// possible to store or send digests in a preferred format. Otherwise these use the Encode method. D must be able to decode the
+// formats it encodes, as some formats have a different identifier or variant to the digest which was decoded.
 type DigestOf[D algorithm.Decoder] struct {
 	digest algorithm.Digest
 }
@@ -87,6 +92,15 @@ func (d DigestOf[D]) Encode() string {
 	}
 
 	return d.digest.Encode()
+}
+
+// EncodeAs decorates the algorithm.Digest EncodeAs function.
+func (d DigestOf[D]) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	if d.digest == nil {
+		return "", ErrDigestNil
+	}
+
+	return d.digest.EncodeAs(format)
 }
 
 // Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
@@ -177,6 +191,15 @@ func (d *DigestOf[D]) Describe() (description algorithm.Description) {
 	return d.digest.Describe()
 }
 
+// WithOrigin returns a copy of this value with the encoded digest it was decoded from. It's only for internal use.
+func (d *DigestOf[D]) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	if d == nil || d.digest == nil {
+		return d
+	}
+
+	return &DigestOf[D]{digest: origin.With(d.digest, string(encoded))}
+}
+
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
 func (d *DigestOf[D]) Unwrap() algorithm.Digest {
 	if d == nil {
@@ -192,7 +215,7 @@ func (d DigestOf[D]) Value() (value driver.Value, err error) {
 		return "", nil
 	}
 
-	return d.digest.Encode(), nil
+	return valueWith[D](d.digest)
 }
 
 // Scan implements sql.Scanner.
@@ -223,7 +246,13 @@ func (d DigestOf[D]) MarshalText() (data []byte, err error) {
 		return []byte(""), nil
 	}
 
-	return []byte(d.digest.Encode()), nil
+	var encoded string
+
+	if encoded, err = encodeWith[D](d.digest); err != nil {
+		return nil, err
+	}
+
+	return []byte(encoded), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
@@ -265,6 +294,15 @@ func (d NullDigestOf[D]) Encode() string {
 	}
 
 	return d.digest.Encode()
+}
+
+// EncodeAs decorates the algorithm.Digest EncodeAs function.
+func (d NullDigestOf[D]) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	if d.digest == nil {
+		return "", nil
+	}
+
+	return d.digest.EncodeAs(format)
 }
 
 // Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
@@ -355,6 +393,15 @@ func (d *NullDigestOf[D]) Describe() (description algorithm.Description) {
 	return d.digest.Describe()
 }
 
+// WithOrigin returns a copy of this value with the encoded digest it was decoded from. It's only for internal use.
+func (d *NullDigestOf[D]) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	if d == nil || d.digest == nil {
+		return d
+	}
+
+	return &NullDigestOf[D]{digest: origin.With(d.digest, string(encoded))}
+}
+
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
 func (d *NullDigestOf[D]) Unwrap() algorithm.Digest {
 	if d == nil {
@@ -370,7 +417,7 @@ func (d NullDigestOf[D]) Value() (value driver.Value, err error) {
 		return nil, nil
 	}
 
-	return d.digest.Encode(), nil
+	return valueWith[D](d.digest)
 }
 
 // Scan implements sql.Scanner.
@@ -415,7 +462,13 @@ func (d NullDigestOf[D]) MarshalText() (data []byte, err error) {
 		return nil, nil
 	}
 
-	return []byte(d.digest.Encode()), nil
+	var encoded string
+
+	if encoded, err = encodeWith[D](d.digest); err != nil {
+		return nil, err
+	}
+
+	return []byte(encoded), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
@@ -445,6 +498,26 @@ func (d NullDigestOf[D]) MarshalBinary() (data []byte, err error) {
 // UnmarshalBinary implements encoding.BinaryUnmarshaler.
 func (d *NullDigestOf[D]) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
+}
+
+func valueWith[D algorithm.Decoder](digest algorithm.Digest) (value driver.Value, err error) {
+	var encoded string
+
+	if encoded, err = encodeWith[D](digest); err != nil {
+		return nil, err
+	}
+
+	return encoded, nil
+}
+
+func encodeWith[D algorithm.Decoder](digest algorithm.Digest) (encodedDigest string, err error) {
+	var decoder D
+
+	if format, ok := any(decoder).(algorithm.Format); ok {
+		return digest.EncodeAs(format)
+	}
+
+	return digest.Encode(), nil
 }
 
 // decodeWith decodes with the zero value of D. The digest is always nil if there is an error, so a digest which the decoder

@@ -2,16 +2,23 @@ package pbkdf2
 
 import (
 	"crypto/subtle"
+	"encoding/base64"
 	"fmt"
+	"strings"
 
 	"github.com/go-crypt/x/pbkdf2"
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/origin"
 )
+
+type source = origin.Origin
 
 // Digest is a pbkdf2.Digest which handles PBKDF2 hashes.
 type Digest struct {
+	source
+
 	variant Variant
 
 	iterations int
@@ -45,8 +52,26 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	return subtle.ConstantTimeCompare(d.key, pbkdf2.Key(passwordBytes, d.salt, d.iterations, d.t, d.variant.HashFunc())) == 1, nil
 }
 
-// Encode returns the encoded form of this pbkdf2.Digest.
+// Encode returns the exact encoded digest this pbkdf2.Digest was decoded from. If it was not decoded this is the same as
+// using EncodeAs with algorithm.FormatCanonical.
 func (d *Digest) Encode() string {
+	return origin.Encode(d.source, d.canonical())
+}
+
+// EncodeAs returns the encoded form of this pbkdf2.Digest in a specific algorithm.Format. It returns an error which wraps
+// algorithm.ErrFormatUnsupported if this digest can't be represented in the format.
+func (d *Digest) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	switch format {
+	case algorithm.FormatPHC:
+		return d.phc(), nil
+	case algorithm.FormatLDAP:
+		return d.ldap(), nil
+	}
+
+	return origin.EncodeAs(d, d.source, format, algorithm.FormatMCF, AlgName, d.canonical())
+}
+
+func (d *Digest) canonical() string {
 	return fmt.Sprintf(EncodingFmt,
 		d.variant.Prefix(),
 		d.iterations,
@@ -54,7 +79,37 @@ func (d *Digest) Encode() string {
 	)
 }
 
-// String returns the storable format of the pbkdf2.Digest encoded hash.
+func (d *Digest) ldap() string {
+	prefix := "$" + d.variant.Prefix() + "$"
+
+	return "{" + strings.ToUpper(d.variant.Prefix()) + "}" + strings.TrimPrefix(d.canonical(), prefix)
+}
+
+func (d *Digest) phc() string {
+	identifier := d.variant.Prefix()
+
+	// The hash function is always part of the identifier in this format.
+	if d.variant == VariantSHA1 {
+		identifier = AlgIdentifierSHA1
+	}
+
+	return fmt.Sprintf(EncodingFmtPHC,
+		identifier,
+		d.iterations, len(d.key),
+		base64.RawStdEncoding.EncodeToString(d.salt), base64.RawStdEncoding.EncodeToString(d.key),
+	)
+}
+
+// WithOrigin returns a copy of this Digest with the encoded digest it was decoded from. It's only for internal use.
+func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	c := *d
+
+	c.SetOrigin(encoded)
+
+	return &c
+}
+
+// String returns the same value as Encode.
 func (d *Digest) String() string {
 	return d.Encode()
 }

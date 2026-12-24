@@ -38,7 +38,14 @@ type Digest interface {
 
 	Matcher
 
+	// Encode returns the exact encoded digest this Digest was decoded from, or the canonical format if it was not decoded.
 	Encode() (hash string)
+
+	// EncodeAs returns the encoded digest in a specific Format. It returns an error which wraps ErrFormatUnsupported if
+	// the Digest can't be represented in the format. An implementation must handle every StandardFormat, and must use the
+	// Encode method of any other Format.
+	EncodeAs(format Format) (hash string, err error)
+
 	Key() (key []byte)
 	Salt() (salt []byte)
 

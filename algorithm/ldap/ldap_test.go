@@ -40,8 +40,12 @@ func TestDecode(t *testing.T) {
 				digest, err := Decode(have)
 				require.NoError(t, err)
 
-				assert.Equal(t, tc.have, digest.Encode())
-				assert.Equal(t, tc.have, digest.String())
+				assert.Equal(t, have, digest.Encode())
+				assert.Equal(t, have, digest.String())
+
+				canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
+				require.NoError(t, err)
+				assert.Equal(t, tc.have, canonical)
 				assert.True(t, digest.Match(tc.password))
 				assert.False(t, digest.Match(tc.password+"x"))
 

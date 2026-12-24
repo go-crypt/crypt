@@ -8,6 +8,9 @@ const (
 	// EncodingFmt is the encoding format for this algorithm.
 	EncodingFmt = "$%s$%d$%s$%s"
 
+	// EncodingFmtPHC is the encoding format for this algorithm with the PHC string format parameters.
+	EncodingFmtPHC = "$%s$i=%d,l=%d$%s$%s"
+
 	// AlgName is the name for this algorithm.
 	AlgName = "pbkdf2"
 

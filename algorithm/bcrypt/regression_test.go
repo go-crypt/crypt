@@ -51,7 +51,11 @@ func TestDecodeAcceptsLegacyCosts(t *testing.T) {
 			digest, err := Decode("$2b$" + tc.cost + "$" + validStandardKey)
 
 			require.NoError(t, err)
-			assert.Equal(t, "$2b$"+tc.expected+"$"+validStandardKey, digest.Encode())
+			assert.Equal(t, "$2b$"+tc.cost+"$"+validStandardKey, digest.Encode())
+
+			canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
+			require.NoError(t, err)
+			assert.Equal(t, "$2b$"+tc.expected+"$"+validStandardKey, canonical)
 		})
 	}
 }
