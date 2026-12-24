@@ -12,6 +12,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/go-crypt/crypt/algorithm"
 )
 
 const testEncoded = "$argon2id$v=19$m=65536,t=3,p=4$" + testSalt16 + "$" + testKey32
@@ -133,4 +135,77 @@ func TestDigestIsRedactedInLoggedStruct(t *testing.T) {
 	data, err := json.Marshal(value)
 	require.NoError(t, err)
 	assert.Contains(t, string(data), testKey32)
+}
+
+type testPolicyDecoder struct{}
+
+func (testPolicyDecoder) Decode(encodedDigest string) (digest algorithm.Digest, err error) {
+	decoder, err := NewDefaultDecoder()
+	if err != nil {
+		return nil, err
+	}
+
+	return decoder.DecodeWithPolicy(encodedDigest, testPolicy())
+}
+
+func TestDigestOfUsesDecoder(t *testing.T) {
+	const rejected = "$argon2id$v=19$m=4294967295,t=3,p=4$" + testSalt16 + "$" + testKey32
+
+	type nested struct {
+		Digests []DigestOf[testPolicyDecoder]
+		Null    *NullDigestOf[testPolicyDecoder]
+	}
+
+	var actual nested
+
+	require.NoError(t, json.Unmarshal([]byte(`{"Digests":["`+testEncoded+`"],"Null":"`+testEncoded+`"}`), &actual))
+	assert.Equal(t, testEncoded, actual.Digests[0].Encode())
+	assert.Equal(t, testEncoded, actual.Null.Encode())
+
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"Digests":["`+rejected+`"]}`), &nested{}), ErrDigestPolicy)
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"Null":"`+rejected+`"}`), &nested{}), ErrDigestPolicy)
+
+	var (
+		digest DigestOf[testPolicyDecoder]
+		null   NullDigestOf[testPolicyDecoder]
+	)
+
+	for _, src := range []any{rejected, []byte(rejected)} {
+		assert.ErrorIs(t, digest.Scan(src), ErrDigestPolicy)
+		assert.ErrorIs(t, null.Scan(src), ErrDigestPolicy)
+	}
+
+	assert.ErrorIs(t, digest.UnmarshalBinary([]byte(rejected)), ErrDigestPolicy)
+	assert.ErrorIs(t, null.UnmarshalBinary([]byte(rejected)), ErrDigestPolicy)
+
+	assert.NoError(t, (&Digest{}).UnmarshalText([]byte(rejected)))
+}
+
+func TestDigestOfNilDecoder(t *testing.T) {
+	assert.EqualError(t, (&DigestOf[*Decoder]{}).UnmarshalText([]byte(testEncoded)), "can't decode with a nil decoder")
+}
+
+type testRejectingDecoder struct{}
+
+func (testRejectingDecoder) Decode(encodedDigest string) (digest algorithm.Digest, err error) {
+	if digest, err = Decode(encodedDigest); err != nil {
+		return nil, err
+	}
+
+	return digest, ErrDigestPolicy
+}
+
+// A failed scan must not leave the rejected digest, or the digest of a previous scan.
+func TestDigestOfScanErrorHasNoDigest(t *testing.T) {
+	decoded, err := Decode(testEncoded)
+	require.NoError(t, err)
+
+	for _, src := range []any{testEncoded, []byte(testEncoded)} {
+		digest, null := DigestOf[testRejectingDecoder]{digest: decoded}, NullDigestOf[testRejectingDecoder]{digest: decoded}
+
+		assert.ErrorIs(t, digest.Scan(src), ErrDigestPolicy)
+		assert.ErrorIs(t, null.Scan(src), ErrDigestPolicy)
+		assert.Nil(t, digest.Unwrap())
+		assert.Nil(t, null.Unwrap())
+	}
 }
