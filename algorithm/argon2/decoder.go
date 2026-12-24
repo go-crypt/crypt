@@ -163,8 +163,12 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		return nil, fmt.Errorf("%w: key has 0 bytes", algorithm.ErrEncodedHashKeyEncoding)
 	}
 
-	if decoded.t < IterationsMin {
-		return nil, fmt.Errorf(algorithm.ErrFmtInvalidIntParameter, algorithm.ErrEncodedHashInvalidOptionValue, oT, IterationsMin, "", uint32(IterationsMax), decoded.t)
+	if decoded.v == 0 {
+		return nil, fmt.Errorf("%w: version %d is supported but encoded hash has no version", algorithm.ErrEncodedHashInvalidVersion, argon2.Version)
+	}
+
+	if err = validate.Range(algorithm.ErrEncodedHashInvalidOptionValue, oT, decoded.t, IterationsMin, IterationsMax); err != nil {
+		return nil, err
 	}
 
 	if err = validate.Range(algorithm.ErrEncodedHashInvalidOptionValue, oP, decoded.p, ParallelismMin, ParallelismMax); err != nil {

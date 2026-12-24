@@ -43,4 +43,7 @@ const (
 
 const (
 	variantDefault = VariantSHA512
+
+	keyLengthSHA256 = 43
+	keyLengthSHA512 = 86
 )

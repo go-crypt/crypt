@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/validate"
 )
 
 // RegisterDecoder the decoder with the algorithm.DecoderRegister.
@@ -103,10 +104,6 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		ip, is, ik = 0, 1, 2
 	}
 
-	if len(parts[ik]) == 0 {
-		return nil, fmt.Errorf("%w: key has 0 bytes", algorithm.ErrEncodedHashKeyEncoding)
-	}
-
 	decoded.iterations = IterationsDefaultOmitted
 
 	var params []encoding.Parameter
@@ -140,6 +137,14 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 	}
 
 	decoded.salt, decoded.key = []byte(parts[is]), []byte(parts[ik])
+
+	if err = validate.CryptSalt(decoded.salt, SaltLengthMax); err != nil {
+		return nil, err
+	}
+
+	if err = validate.CryptKey(decoded.key, variant.keyLength()); err != nil {
+		return nil, err
+	}
 
 	return decoded, nil
 }

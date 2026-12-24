@@ -65,4 +65,6 @@ const (
 
 const (
 	variantDefault = VariantStandard
+
+	keyLength = 22
 )

@@ -102,6 +102,11 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		}
 
 		decoded.salt, decoded.key = yescrypt.Decode64([]byte(parts[1])), yescrypt.Decode64([]byte(parts[2]))
+
+		// The yescrypt decoder returns nil rather than an error when the value is not valid.
+		if len(decoded.salt) == 0 && len(parts[1]) != 0 {
+			return nil, fmt.Errorf("%w: salt is not valid yescrypt base64", algorithm.ErrEncodedHashSaltEncoding)
+		}
 	default:
 		var params []encoding.Parameter
 
