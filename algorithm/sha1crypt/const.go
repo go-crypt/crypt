@@ -35,3 +35,7 @@ const (
 	// IterationsDefault is the default iterations.
 	IterationsDefault = 480000
 )
+
+const (
+	keyLength = 28
+)
