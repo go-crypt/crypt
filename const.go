@@ -16,6 +16,9 @@ const (
 
 	// StorageFormatPrefixLDAPArgon2 is a prefix used by OpenLDAP for argon2 format encoded digests.
 	StorageFormatPrefixLDAPArgon2 = "{ARGON2}"
+
+	// StorageFormatPrefixLDAPClearText is a prefix used by LDAP for passwords which are not hashed.
+	StorageFormatPrefixLDAPClearText = "{CLEARTEXT}"
 )
 
 const (

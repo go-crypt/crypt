@@ -9,6 +9,7 @@ import (
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/algorithm/argon2"
 	"github.com/go-crypt/crypt/algorithm/bcrypt"
+	"github.com/go-crypt/crypt/algorithm/ldap"
 	"github.com/go-crypt/crypt/algorithm/md5crypt"
 	"github.com/go-crypt/crypt/algorithm/pbkdf2"
 	"github.com/go-crypt/crypt/algorithm/plaintext"
@@ -49,6 +50,7 @@ func TestNeedsRehashCrossAlgorithm(t *testing.T) {
 	}{
 		{"Argon2", mustHasher(argon2.New(argon2.WithT(1), argon2.WithM(64), argon2.WithP(4)))},
 		{"Bcrypt", mustHasher(bcrypt.New(bcrypt.WithIterations(10)))},
+		{"LDAP", mustHasher(ldap.New())},
 		{"MD5Crypt", mustHasher(md5crypt.New())},
 		{"PBKDF2", mustHasher(pbkdf2.New(pbkdf2.WithIterations(100000)))},
 		{"PlainText", mustHasher(plaintext.New())},

@@ -35,6 +35,7 @@ A list of tasks that need to be accomplished are listed in the
 |            [scrypt](https://www.rfc-editor.org/rfc/rfc7914.html)             |   scrypt, yescrypt, gost-yescrypt    |                                     `scrypt`, `y`, `gy`                                     |
 |                                   md5crypt                                   |            standard, sun             |                                         `1`, `md5`                                          |
 |                                  sha1crypt                                   |               standard               |                                           `sha1`                                            |
+|                                [LDAP](#ldap)                                 | salted and unsalted MD5, SHA1, SHA2  |                                      see [LDAP](#ldap)                                      |
 |                       [PlainText](#plain-text-format)                        |          plaintext, base64           |                                    `plaintext`, `base64`                                    |
 
 #### Plain Text Format
@@ -63,6 +64,19 @@ Digests are encoded in the format used by [Passlib] i.e. `$pbkdf2-sha256$310000$
 [Base64 (Adapted)](#base64-adapted) encoding. The [PHC string format] with parameters i.e.
 `$pbkdf2-sha256$i=310000,l=32$<salt>$<key>` with the standard Base64 encoding without padding can also be decoded, where
 the `l` parameter is optional.
+
+#### LDAP
+
+The [RFC2307](https://www.rfc-editor.org/rfc/rfc2307.html) `userPassword` schemes are supported by the `ldap` algorithm.
+These are a single iteration of a general purpose hash function, so they're only intended for compatibility with existing
+systems and are not in the default decoder. The names of the schemes are not case sensitive.
+
+|                           Scheme                            |                        Algorithm                         |
+|:-----------------------------------------------------------:|:--------------------------------------------------------:|
+|    `{MD5}`, `{SHA}`, `{SHA256}`, `{SHA384}`, `{SHA512}`     |                  `ldap` without a salt                   |
+|  `{SMD5}`, `{SSHA}`, `{SSHA256}`, `{SSHA384}`, `{SSHA512}`  |                    `ldap` with a salt                    |
+| `{CRYPT}`, `{ARGON2}`, `{PBKDF2}`, `{PBKDF2-SHA256}`, etc.  |   the relevant algorithm after the prefix is converted   |
+|                        `{CLEARTEXT}`                        |                       `plaintext`                        |
 
 #### Cisco
 
@@ -103,10 +117,6 @@ a HMAC-SHA-256 function the salt as the key is supported. The bcrypt-sha256 vers
 |    Algorithm    |                       Reasoning                       |
 |:---------------:|:-----------------------------------------------------:|
 | Type 7 (cisco)  | Explicit Backwards Compatibility and Interoperability |
-|  LDAP RFC2307   | Explicit Backwards Compatibility and Interoperability |
-
-Additional support for LDAP specific formats is also very likely, either via normalization and encoding options or via
-explicit algorithm variants and/or specific algorithms.
 
 ## Base64 (Adapted)
 

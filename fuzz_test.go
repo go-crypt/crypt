@@ -3,6 +3,8 @@ package crypt
 import (
 	"strings"
 	"testing"
+
+	"github.com/go-crypt/crypt/algorithm"
 )
 
 func FuzzDecode(f *testing.F) {
@@ -10,23 +12,31 @@ func FuzzDecode(f *testing.F) {
 		f.Add(seed)
 	}
 
-	f.Fuzz(func(t *testing.T, encodedDigest string) {
-		digest, err := Decode(encodedDigest)
+	// The default decoder doesn't have every algorithm.
+	all, err := NewDecoderAll()
+	if err != nil {
+		f.Fatal(err)
+	}
 
-		if err != nil {
-			if digest != nil {
-				t.Fatalf("Decode(%q) returned both a digest and the error %v", encodedDigest, err)
+	f.Fuzz(func(t *testing.T, encodedDigest string) {
+		for _, decode := range []algorithm.DecodeFunc{Decode, all.Decode} {
+			digest, err := decode(encodedDigest)
+
+			if err != nil {
+				if digest != nil {
+					t.Fatalf("Decode(%q) returned both a digest and the error %v", encodedDigest, err)
+				}
+
+				continue
 			}
 
-			return
-		}
+			if digest == nil {
+				t.Fatalf("Decode(%q) returned no digest and no error", encodedDigest)
+			}
 
-		if digest == nil {
-			t.Fatalf("Decode(%q) returned no digest and no error", encodedDigest)
+			_, _ = digest.Encode(), digest.String()
+			_, _ = digest.Key(), digest.Salt()
 		}
-
-		_, _ = digest.Encode(), digest.String()
-		_, _ = digest.Key(), digest.Salt()
 	})
 }
 
@@ -81,6 +91,8 @@ var corpusDecode = []string{
 	"$base64$cGFzc3dvcmQ",
 
 	// LDAP style prefixes handled by Normalize.
+	"{SSHA}FLzWcQqyle6Mo7NvrwXCMAmRzXQxNjYxMTYzNw==",
+	"{CLEARTEXT}password",
 	"{CRYPT}$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke",
 	"{ARGON2}$argon2id$v=19$m=2097152,t=1,p=4$YmxhaGJsYWhibGFoYmxhaA$Vt4rHrEcdEJ+A9FBAOtqE21NX2NDaCyR3xr0PJmg+dU",
 	"{PBKDF2-SHA256}100000$YmxhaGJsYWhibGFoYmxhaA$Rlt4rHrEcdEJA9FBAOtqE21NX2NDaCyR3xr0PJmg.dU",

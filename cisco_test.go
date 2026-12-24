@@ -94,7 +94,7 @@ func TestDecodeCiscoCustomDecoder(t *testing.T) {
 	}))
 	require.NoError(t, decoder.RegisterDecodePrefix(StorageFormatPrefixCiscoType8, "8"))
 
-	for _, prefix := range []string{"", StorageFormatPrefixLDAPCrypt} {
+	for _, prefix := range []string{"", StorageFormatPrefixLDAPCrypt, "{crypt}"} {
 		received = ""
 
 		digest, err := decoder.Decode(prefix + have)

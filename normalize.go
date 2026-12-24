@@ -10,18 +10,27 @@ import (
 )
 
 var (
-	reAlgorithmPrefixPBKDF2 = regexp.MustCompile(`^\{(?P<identifier>PBKDF2(-SHA\d+)?)}(?P<remainder>\d+\$.*)$`)
+	reAlgorithmPrefixPBKDF2 = regexp.MustCompile(`^\{(?P<identifier>(?i:PBKDF2(-SHA\d+)?))}(?P<remainder>\d+\$.*)$`)
 )
+
+// cutPrefixFold is the same as strings.CutPrefix except it ignores the case, as the names of the LDAP schemes are not case
+// sensitive.
+func cutPrefixFold(s, prefix string) (after string, found bool) {
+	if len(s) < len(prefix) || !strings.EqualFold(s[:len(prefix)], prefix) {
+		return s, false
+	}
+
+	return s[len(prefix):], true
+}
 
 // Normalize performs normalization on an encoded digest. This removes prefixes which are not necessary and performs
 // minimal modification to the encoded digest to make it possible for decoding.
 func Normalize(encodedDigest string) string {
-	if strings.HasPrefix(encodedDigest, StorageFormatPrefixLDAPCrypt) {
-		encodedDigest = encodedDigest[7:]
-	}
+	encodedDigest, _ = cutPrefixFold(encodedDigest, StorageFormatPrefixLDAPCrypt)
+	encodedDigest, _ = cutPrefixFold(encodedDigest, StorageFormatPrefixLDAPArgon2)
 
-	if strings.HasPrefix(encodedDigest, StorageFormatPrefixLDAPArgon2) {
-		encodedDigest = encodedDigest[8:]
+	if password, ok := cutPrefixFold(encodedDigest, StorageFormatPrefixLDAPClearText); ok {
+		return "$plaintext$" + password
 	}
 
 	matchesPBKDF2 := reAlgorithmPrefixPBKDF2.FindStringSubmatch(encodedDigest)
