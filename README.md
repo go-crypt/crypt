@@ -51,6 +51,12 @@ $<id>$<data>
 Where `id` is either `plaintext` or `base64`, and `data` is either the password string or the
 [Base64 (Adapted)](#base64-adapted) encoded string.
 
+#### Unversioned bcrypt
+
+The original version of bcrypt which has the `2` identifier doesn't separate the repetitions of a password, so the digest of
+`passwordpassword` also matches `password`. For this reason it's not in the default decoder, and must be registered with
+`bcrypt.RegisterDecoderUnversioned` if it's required. Digests of this version should be upgraded after a successful match.
+
 #### bcrypt-sha256
 
 This algorithm was thought of by the developers of [Passlib]. It circumvents the issue in bcrypt where the maximum

@@ -12,7 +12,7 @@ import (
 // NewVariant converts an identifier string to a bcrypt.Variant.
 func NewVariant(identifier string) (variant Variant) {
 	switch identifier {
-	case AlgIdentifier, AlgIdentifierVerA, AlgIdentifierVerX, AlgIdentifierVerY, "", VariantNameStandard, "common":
+	case AlgIdentifier, AlgIdentifierVerA, AlgIdentifierVerX, AlgIdentifierVerY, AlgIdentifierUnversioned, "", VariantNameStandard, "common":
 		return VariantStandard
 	case AlgIdentifierVariantSHA256, VariantNameSHA256:
 		return VariantSHA256

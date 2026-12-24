@@ -51,7 +51,7 @@ func NewDefaultDecoder() (d *Decoder, err error) {
 
 // NewDecoderAll is the same as NewDefaultDecoder but it also adds legacy and/or insecure decoders.
 //
-// Loaded Decoders (in addition to NewDefaultDecoder): plaintext, md5crypt, sha1crypt.
+// Loaded Decoders (in addition to NewDefaultDecoder): plaintext, md5crypt, sha1crypt, unversioned bcrypt.
 //
 // CRITICAL STABILITY NOTE: the decoders loaded via this function are not guaranteed to remain the same. It is strongly
 // recommended that users implementing this library use this or NewDecodersAll only as an example for building their own
@@ -78,6 +78,10 @@ func NewDecoderAll() (d *Decoder, err error) {
 
 	if err = sha1crypt.RegisterDecoder(d); err != nil {
 		return nil, fmt.Errorf("could not register the sha1crypt decoder: %w", err)
+	}
+
+	if err = bcrypt.RegisterDecoderUnversioned(d); err != nil {
+		return nil, fmt.Errorf("could not register the unversioned bcrypt decoder: %w", err)
 	}
 
 	return d, nil
