@@ -3,6 +3,8 @@ package crypt
 import (
 	"database/sql/driver"
 	"fmt"
+	"io"
+	"log/slog"
 
 	"github.com/go-crypt/crypt/algorithm"
 )
@@ -61,7 +63,7 @@ type Digest struct {
 }
 
 // Encode decorates the algorithm.Digest Encode function.
-func (d *Digest) Encode() string {
+func (d Digest) Encode() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -69,8 +71,19 @@ func (d *Digest) Encode() string {
 	return d.digest.Encode()
 }
 
-// String decorates the algorithm.Digest String function.
-func (d *Digest) String() string {
+// Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
+// formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
+func (d Digest) Format(state fmt.State, _ rune) {
+	_, _ = io.WriteString(state, redact(d.digest))
+}
+
+// LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
+func (d Digest) LogValue() slog.Value {
+	return slog.StringValue(redact(d.digest))
+}
+
+// String decorates the algorithm.Digest String function. Unlike the output of the fmt package this is not redacted.
+func (d Digest) String() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -152,7 +165,7 @@ func (d *Digest) Unwrap() algorithm.Digest {
 }
 
 // Value implements driver.Valuer.
-func (d *Digest) Value() (value driver.Value, err error) {
+func (d Digest) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return "", nil
 	}
@@ -183,7 +196,7 @@ func (d *Digest) Scan(src any) (err error) {
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (d *Digest) MarshalText() (data []byte, err error) {
+func (d Digest) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return []byte(""), nil
 	}
@@ -209,7 +222,7 @@ func (d *Digest) UnmarshalText(data []byte) (err error) {
 }
 
 // MarshalBinary implements encoding.BinaryMarshaler.
-func (d *Digest) MarshalBinary() (data []byte, err error) {
+func (d Digest) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
@@ -224,7 +237,7 @@ type NullDigest struct {
 }
 
 // Encode decorates the algorithm.Digest Encode function.
-func (d *NullDigest) Encode() string {
+func (d NullDigest) Encode() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -232,8 +245,19 @@ func (d *NullDigest) Encode() string {
 	return d.digest.Encode()
 }
 
-// String decorates the algorithm.Digest String function.
-func (d *NullDigest) String() string {
+// Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
+// formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
+func (d NullDigest) Format(state fmt.State, _ rune) {
+	_, _ = io.WriteString(state, redact(d.digest))
+}
+
+// LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
+func (d NullDigest) LogValue() slog.Value {
+	return slog.StringValue(redact(d.digest))
+}
+
+// String decorates the algorithm.Digest String function. Unlike the output of the fmt package this is not redacted.
+func (d NullDigest) String() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -315,7 +339,7 @@ func (d *NullDigest) Unwrap() algorithm.Digest {
 }
 
 // Value implements driver.Valuer.
-func (d *NullDigest) Value() (value driver.Value, err error) {
+func (d NullDigest) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return nil, nil
 	}
@@ -360,7 +384,7 @@ func (d *NullDigest) Scan(src any) (err error) {
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (d *NullDigest) MarshalText() (data []byte, err error) {
+func (d NullDigest) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return nil, nil
 	}
@@ -388,11 +412,21 @@ func (d *NullDigest) UnmarshalText(data []byte) (err error) {
 }
 
 // MarshalBinary implements encoding.BinaryMarshaler.
-func (d *NullDigest) MarshalBinary() (data []byte, err error) {
+func (d NullDigest) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
 // UnmarshalBinary implements encoding.BinaryUnmarshaler.
 func (d *NullDigest) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
+}
+
+// redact returns a representation of the digest without the salt or key. It intentionally can't be decoded, so storing it
+// by mistake results in an error rather than a digest which never matches.
+func redact(digest algorithm.Digest) string {
+	if digest == nil {
+		return "<empty digest>"
+	}
+
+	return fmt.Sprintf("<redacted %s digest>", digest.Describe().Identifier)
 }
