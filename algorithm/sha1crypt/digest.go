@@ -66,6 +66,19 @@ func (d *Digest) Salt() (salt []byte) {
 	return d.salt
 }
 
+// Describe returns the algorithm.Description of this sha1crypt.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Identifier: AlgIdentifier,
+		Parameters: map[algorithm.Parameter]uint64{
+			algorithm.ParameterIterations: uint64(d.iterations),
+		},
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	if !d.i {
 		d.iterations = IterationsDefault

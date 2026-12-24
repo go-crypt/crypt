@@ -13,6 +13,7 @@ func (d *testDigest) String() string                          { return "" }
 func (d *testDigest) Encode() string                          { return "" }
 func (d *testDigest) Key() []byte                             { return nil }
 func (d *testDigest) Salt() []byte                            { return nil }
+func (d *testDigest) Describe() Description                   { return Description{} }
 func (d *testDigest) Match(string) bool                       { return false }
 func (d *testDigest) MatchBytes([]byte) bool                  { return false }
 func (d *testDigest) MatchAdvanced(string) (bool, error)      { return false, nil }

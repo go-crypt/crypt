@@ -84,6 +84,26 @@ func (d *Digest) Salt() (salt []byte) {
 	return d.salt
 }
 
+// Describe returns the algorithm.Description of this bcrypt.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	identifier := d.variant.Prefix()
+
+	if d.variant == VariantStandard && d.version != "" {
+		identifier = d.version
+	}
+
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.String(),
+		Identifier: identifier,
+		Parameters: map[algorithm.Parameter]uint64{
+			algorithm.ParameterCost: uint64(d.iterations),
+		},
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	switch d.variant {
 	case VariantNone:

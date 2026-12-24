@@ -41,6 +41,9 @@ type Digest interface {
 	Encode() (hash string)
 	Key() (key []byte)
 	Salt() (salt []byte)
+
+	// Describe returns the Description of how this Digest was produced. It does not perform any key derivation.
+	Describe() (description Description)
 }
 
 // RehashChecker is implemented by a Hash which can report if a Digest was produced with an algorithm, variant, or

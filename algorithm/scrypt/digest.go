@@ -118,6 +118,26 @@ func (d *Digest) validate() (err error) {
 	return nil
 }
 
+// Describe returns the algorithm.Description of this scrypt.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	// The memory is 128 * r bytes for each of the N elements of the cost table and each of the p blocks.
+	memory := (uint64(d.n()) + uint64(d.p)) * uint64(d.r) / 8
+
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.String(),
+		Identifier: d.variant.Prefix(),
+		Parameters: map[algorithm.Parameter]uint64{
+			algorithm.ParameterCost:        uint64(d.ln),
+			algorithm.ParameterMemory:      memory,
+			algorithm.ParameterBlockSize:   uint64(d.r),
+			algorithm.ParameterParallelism: uint64(d.p),
+		},
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	switch d.variant {
 	case VariantScrypt, VariantYescrypt:
