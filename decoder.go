@@ -2,6 +2,8 @@ package crypt
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -123,6 +125,12 @@ func (d *Decoder) RegisterDecodePrefix(prefix, identifier string) (err error) {
 	d.prefixes[prefix] = identifier
 
 	return nil
+}
+
+// Identifiers returns the sorted identifiers of the encoded digests this Decoder has a algorithm.DecodeFunc for. This is
+// useful to advertise what is supported, though a Policy may still reject digests with these identifiers.
+func (d *Decoder) Identifiers() (identifiers []string) {
+	return slices.Sorted(maps.Keys(d.decoders))
 }
 
 // Decode an encoded digest into a algorithm.Digest.
