@@ -1,8 +1,10 @@
 package pbkdf2
 
 import (
+	"encoding/base64"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
@@ -85,6 +87,11 @@ func RegisterDecoderSHA512(r algorithm.DecoderRegister) (err error) {
 }
 
 // Decode the encoded digest into a algorithm.Digest.
+//
+// The cost can either be just the iterations i.e. $pbkdf2-sha256$310000$<salt>$<key> where the salt and key have the
+// adapted base64 encoding, or the PHC string format parameters i.e. $pbkdf2-sha256$i=310000,l=32$<salt>$<key> where the
+// salt and key have the standard base64 encoding and the l parameter is optional. The Encode method of the resulting
+// digest always uses the former.
 func Decode(encodedDigest string) (digest algorithm.Digest, err error) {
 	return DecodeVariant(VariantNone)(encodedDigest)
 }
@@ -135,9 +142,15 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		variant: variant,
 	}
 
-	decoded.variant = variant
+	enc, length := encoding.Base64RawAdaptedEncoding, -1
 
-	if decoded.iterations, err = strconv.Atoi(parts[0]); err != nil {
+	if strings.Contains(parts[0], "=") {
+		enc = base64.RawStdEncoding
+
+		if decoded.iterations, length, err = decodeParameters(parts[0]); err != nil {
+			return nil, err
+		}
+	} else if decoded.iterations, err = strconv.Atoi(parts[0]); err != nil {
 		return nil, fmt.Errorf("%w: iterations could not be parsed: %v", algorithm.ErrEncodedHashInvalidOptionValue, err)
 	}
 
@@ -149,11 +162,11 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		return nil, fmt.Errorf("%w: iterations must be at least 1 but is set to '%d'", algorithm.ErrEncodedHashInvalidOptionValue, decoded.iterations)
 	}
 
-	if decoded.salt, err = encoding.Base64RawAdaptedEncoding.DecodeString(parts[1]); err != nil {
+	if decoded.salt, err = enc.DecodeString(parts[1]); err != nil {
 		return nil, fmt.Errorf("%w: %v", algorithm.ErrEncodedHashSaltEncoding, err)
 	}
 
-	if decoded.key, err = encoding.Base64RawAdaptedEncoding.DecodeString(parts[2]); err != nil {
+	if decoded.key, err = enc.DecodeString(parts[2]); err != nil {
 		return nil, fmt.Errorf("%w: %v", algorithm.ErrEncodedHashKeyEncoding, err)
 	}
 
@@ -163,5 +176,55 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		return nil, fmt.Errorf("%w: key has 0 bytes", algorithm.ErrEncodedHashKeyEncoding)
 	}
 
+	if length != -1 && length != decoded.t {
+		return nil, fmt.Errorf("%w: option '%s' is '%d' but the key has %d bytes", algorithm.ErrEncodedHashInvalidOptionValue, oL, length, decoded.t)
+	}
+
 	return decoded, nil
+}
+
+// decodeParameters decodes the PHC string format parameters. The length is -1 if it's absent.
+func decodeParameters(encoded string) (iterations, length int, err error) {
+	var params []encoding.Parameter
+
+	if params, err = encoding.DecodeParameterStr(encoded); err != nil {
+		return 0, 0, err
+	}
+
+	seen := map[string]bool{}
+
+	for _, param := range params {
+		if seen[param.Key] {
+			return 0, 0, fmt.Errorf("%w: option '%s' is present more than once", algorithm.ErrEncodedHashInvalidOption, param.Key)
+		}
+
+		seen[param.Key] = true
+
+		switch param.Key {
+		case oI:
+			iterations, err = param.Int()
+		case oL:
+			length, err = param.Int()
+		default:
+			return 0, 0, fmt.Errorf("%w: option '%s' with value '%s' is unknown", algorithm.ErrEncodedHashInvalidOptionKey, param.Key, param.Value)
+		}
+
+		if err != nil {
+			return 0, 0, fmt.Errorf("%w: option '%s' has invalid value '%s': %v", algorithm.ErrEncodedHashInvalidOptionValue, param.Key, param.Value, err)
+		}
+	}
+
+	if !seen[oI] {
+		return 0, 0, fmt.Errorf("%w: option '%s' is required", algorithm.ErrEncodedHashInvalidOption, oI)
+	}
+
+	if !seen[oL] {
+		return iterations, -1, nil
+	}
+
+	if length < 1 {
+		return 0, 0, fmt.Errorf("%w: option '%s' must be at least 1 but is set to '%d'", algorithm.ErrEncodedHashInvalidOptionValue, oL, length)
+	}
+
+	return iterations, length, nil
 }

@@ -55,3 +55,8 @@ const (
 
 	variantDefault = VariantSHA256
 )
+
+const (
+	oI = "i"
+	oL = "l"
+)

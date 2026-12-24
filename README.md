@@ -51,6 +51,13 @@ $<id>$<data>
 Where `id` is either `plaintext` or `base64`, and `data` is either the password string or the
 [Base64 (Adapted)](#base64-adapted) encoded string.
 
+#### PBKDF2
+
+Digests are encoded in the format used by [Passlib] i.e. `$pbkdf2-sha256$310000$<salt>$<key>` with the
+[Base64 (Adapted)](#base64-adapted) encoding. The [PHC string format] with parameters i.e.
+`$pbkdf2-sha256$i=310000,l=32$<salt>$<key>` with the standard Base64 encoding without padding can also be decoded, where
+the `l` parameter is optional.
+
 #### bcrypt-sha256
 
 This algorithm was thought of by the developers of [Passlib]. It circumvents the issue in bcrypt where the maximum
