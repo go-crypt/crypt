@@ -29,8 +29,8 @@ func TestDecoderIdentifiers(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{
-		"1", "2", "2a", "2b", "2x", "2y", "5", "6", "argon2d", "argon2i", "argon2id", "base64", "bcrypt-sha256", "md5",
-		"pbkdf2", "pbkdf2-sha1", "pbkdf2-sha224", "pbkdf2-sha256", "pbkdf2-sha384", "pbkdf2-sha512", "plaintext", "scrypt",
+		"1", "2", "2a", "2b", "2x", "2y", "5", "6", "argon2d", "argon2i", "argon2id", "base64", "bcrypt-sha256", "gy",
+		"md5", "pbkdf2", "pbkdf2-sha1", "pbkdf2-sha224", "pbkdf2-sha256", "pbkdf2-sha384", "pbkdf2-sha512", "plaintext", "scrypt",
 		"sha1", "y",
 	}, decoder.Identifiers())
 }

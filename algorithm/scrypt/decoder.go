@@ -20,6 +20,10 @@ func RegisterDecoder(r algorithm.DecoderRegister) (err error) {
 		return err
 	}
 
+	if err = RegisterDecoderGostYescrypt(r); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -35,6 +39,15 @@ func RegisterDecoderScrypt(r algorithm.DecoderRegister) (err error) {
 // RegisterDecoderYescrypt the yescrypt decoder with the algorithm.DecoderRegister.
 func RegisterDecoderYescrypt(r algorithm.DecoderRegister) (err error) {
 	if err = r.RegisterDecodeFunc(VariantYescrypt.Prefix(), Decode); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// RegisterDecoderGostYescrypt the gost-yescrypt decoder with the algorithm.DecoderRegister.
+func RegisterDecoderGostYescrypt(r algorithm.DecoderRegister) (err error) {
+	if err = r.RegisterDecodeFunc(VariantGostYescrypt.Prefix(), DecodeVariant(VariantGostYescrypt)); err != nil {
 		return err
 	}
 
@@ -96,7 +109,7 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 	}
 
 	switch variant {
-	case VariantYescrypt:
+	case VariantYescrypt, VariantGostYescrypt:
 		if _, decoded.ln, decoded.r, err = yescrypt.DecodeSetting([]byte(parts[0])); err != nil {
 			return nil, fmt.Errorf(algorithm.ErrFmtDigestDecode, AlgName, err)
 		}
@@ -106,6 +119,16 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		// The yescrypt decoder returns nil rather than an error when the value is not valid.
 		if len(decoded.salt) == 0 && len(parts[1]) != 0 {
 			return nil, fmt.Errorf("%w: salt is not valid yescrypt base64", algorithm.ErrEncodedHashSaltEncoding)
+		}
+
+		if maximum := variant.saltLengthMax(); variant == VariantGostYescrypt && len(decoded.salt) > maximum {
+			return nil, fmt.Errorf("%w: salt must not be more than %d bytes but it has %d bytes", algorithm.ErrEncodedHashSaltEncoding, maximum, len(decoded.salt))
+		}
+
+		if variant == VariantGostYescrypt && len(decoded.key) != 0 {
+			if err = validateGostYescrypt(algorithm.ErrEncodedHashInvalidOptionValue, decoded.ln, decoded.r, decoded.p, len(decoded.key)); err != nil {
+				return nil, err
+			}
 		}
 	default:
 		var params []encoding.Parameter

@@ -146,7 +146,7 @@ func (d *Digest) memory() uint64 {
 	units := (n + p) * r
 
 	switch d.variant {
-	case VariantYescrypt:
+	case VariantYescrypt, VariantGostYescrypt:
 		// The working buffer, and the 12 KiB substitution boxes.
 		units += max(r, 2) + 96
 	default:
@@ -159,7 +159,7 @@ func (d *Digest) memory() uint64 {
 
 func (d *Digest) defaults() {
 	switch d.variant {
-	case VariantScrypt, VariantYescrypt:
+	case VariantScrypt, VariantYescrypt, VariantGostYescrypt:
 		break
 	default:
 		d.variant = variantDefault

@@ -17,7 +17,7 @@ func WithVariant(variant Variant) Opt {
 		switch variant {
 		case VariantNone:
 			return nil
-		case VariantScrypt, VariantYescrypt:
+		case VariantScrypt, VariantYescrypt, VariantGostYescrypt:
 			h.variant = variant
 
 			return nil
@@ -119,7 +119,8 @@ func WithBlockSize(r int) Opt {
 }
 
 // WithP sets the p parameter (parallelism factor) of the resulting scrypt.Digest.
-// Minimum is 1, Maximum is 1073741823. Default is 1. The yescrypt variant only supports a value of 1.
+// Minimum is 1, Maximum is 1073741823. Default is 1. The yescrypt and
+// gost-yescrypt variants only support a value of 1.
 func WithP(p int) Opt {
 	return func(h *Hasher) (err error) {
 		if err = validate.Range(algorithm.ErrParameterInvalid, "parallelism", p, ParallelismMin, ParallelismMax); err != nil {

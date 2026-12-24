@@ -18,6 +18,8 @@ func FuzzDecodeAndMatch(f *testing.F) {
 		"$scrypt$$$",
 		"$scrypt$ln=x,r=8,p=1$c2FsdA$a2V5",
 		"$y$j9T$MnjNJEQnQ0trkgi3VmJJ.$FvSc2M9Xr4mDaIzsHpMxu3T5AQZoCfCz.3Xn8OU9pj5",
+		"$gy$j75$abcdefgh1234$XOPiWyBXU.kQkzW4kTuwjtjx79H8wsZubMz4A.pOQL/",
+		"$gy$$$",
 		"$y$$$",
 		"",
 		"$",

@@ -34,6 +34,11 @@ func NewYescrypt(opts ...Opt) (hasher *Hasher, err error) {
 	return New(append([]Opt{WithVariant(VariantYescrypt)}, opts...)...)
 }
 
+// NewGostYescrypt returns a new scrypt.Hasher which uses scrypt.VariantGostYescrypt.
+func NewGostYescrypt(opts ...Opt) (hasher *Hasher, err error) {
+	return New(append([]Opt{WithVariant(VariantGostYescrypt)}, opts...)...)
+}
+
 // Hasher is a crypt.Hash for scrypt which can be initialized via New using a functional options pattern.
 type Hasher struct {
 	variant Variant
@@ -86,8 +91,8 @@ func (h *Hasher) HashWithSalt(password string, salt []byte) (digest algorithm.Di
 }
 
 func (h *Hasher) hashWithSalt(password string, salt []byte) (digest algorithm.Digest, err error) {
-	if s := len(salt); s > SaltLengthMax || s < SaltLengthMin {
-		return nil, fmt.Errorf("%w: salt bytes must have a length of between %d and %d but has a length of %d", algorithm.ErrSaltInvalid, SaltLengthMin, SaltLengthMax, len(salt))
+	if s, maximum := len(salt), h.variant.saltLengthMax(); s > maximum || s < SaltLengthMin {
+		return nil, fmt.Errorf("%w: salt bytes must have a length of between %d and %d but has a length of %d", algorithm.ErrSaltInvalid, SaltLengthMin, maximum, s)
 	}
 
 	d := &Digest{
@@ -157,42 +162,49 @@ func (h *Hasher) NeedsRehash(digest algorithm.Digest) (needed bool) {
 }
 
 func (h *Hasher) validate() (err error) {
+	// The unset parameters are checked using the defaults the digest is created with.
+	d := &Digest{variant: h.variant, ln: h.ln, r: h.r, p: h.p}
+
+	d.defaults()
+
 	// The yescrypt variant does not support parallelism and does not encode it, so any other value would fail during
 	// hashing.
 	if h.variant == VariantYescrypt && h.p > ParallelismMin {
 		return fmt.Errorf("%w: parameter 'p' must be 1 for the yescrypt variant but is set to '%d'", algorithm.ErrParameterInvalid, h.p)
 	}
 
-	rp := uint64(h.r) * uint64(h.p)
+	if h.variant == VariantGostYescrypt {
+		if err = validateGostYescrypt(algorithm.ErrParameterInvalid, d.ln, d.r, d.p, h.k); err != nil {
+			return err
+		}
+
+		if err = validate.Range(algorithm.ErrParameterInvalid, "salt length", h.bytesSalt, SaltLengthMin, h.variant.saltLengthMax()); err != nil {
+			return err
+		}
+	}
+
+	rp := uint64(d.r) * uint64(d.p)
 
 	if rp >= 1<<30 {
 		return fmt.Errorf("%w: parameters 'r' and 'p' must be less than %d when multiplied but they are '%d'", algorithm.ErrParameterInvalid, 1<<30, rp)
 	}
 
-	if h.r > 0 {
-		mp := KeyLengthMax / (128 * h.r)
+	mp := KeyLengthMax / (128 * d.r)
 
-		if err = validate.Range(algorithm.ErrParameterInvalid, "p", h.p, ParallelismMin, mp); err != nil {
-			return err
-		}
-
-		nr := math.MaxInt / 128 / h.r
-
-		N := 1 << h.ln
-
-		if N > nr {
-			return fmt.Errorf("%w: parameter 'ln' when raised to the power of 2 must be less than or equal to %d (%d / r) but it is set to '%d' which is equal to '%d'", algorithm.ErrParameterInvalid, nr, math.MaxInt/128, h.ln, N)
-		}
+	if err = validate.Range(algorithm.ErrParameterInvalid, "p", d.p, ParallelismMin, mp); err != nil {
+		return err
 	}
 
-	if h.p > 0 {
-		pr := math.MaxInt / 128 / h.p
+	nr := math.MaxInt / 128 / d.r
 
-		if pr < BlockSizeMax {
-			if h.r > pr {
-				return fmt.Errorf("%w: parameter 'r' when parameter 'p' is %d must be less than %d (%d / p) but it is set to '%d'", algorithm.ErrParameterInvalid, h.p, pr, math.MaxInt/128, h.r)
-			}
-		}
+	if n := uint64(1) << d.ln; n > uint64(nr) {
+		return fmt.Errorf("%w: parameter 'ln' when raised to the power of 2 must be less than or equal to %d (%d / r) but it is set to '%d' which is equal to '%d'", algorithm.ErrParameterInvalid, nr, math.MaxInt/128, d.ln, n)
+	}
+
+	pr := math.MaxInt / 128 / d.p
+
+	if pr < BlockSizeMax && d.r > pr {
+		return fmt.Errorf("%w: parameter 'r' when parameter 'p' is %d must be less than %d (%d / p) but it is set to '%d'", algorithm.ErrParameterInvalid, d.p, pr, math.MaxInt/128, d.r)
 	}
 
 	return nil
