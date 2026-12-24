@@ -18,6 +18,17 @@ const (
 	StorageFormatPrefixLDAPArgon2 = "{ARGON2}"
 )
 
+const (
+	// StorageFormatPrefixCiscoType8 is the prefix of Cisco type 8 digests, which are PBKDF2 with HMAC-SHA-256.
+	StorageFormatPrefixCiscoType8 = "$8$"
+
+	// StorageFormatPrefixCiscoType9 is the prefix of Cisco type 9 digests, which are scrypt.
+	StorageFormatPrefixCiscoType9 = "$9$"
+
+	// StorageFormatPrefixCiscoASA is the prefix of Cisco ASA digests, which are PBKDF2 with HMAC-SHA-512.
+	StorageFormatPrefixCiscoASA = "$sha512$"
+)
+
 var (
 	// ErrDigestNil is returned by the crypt.Digest matcher methods and Policy.Check when there is no algorithm.Digest.
 	ErrDigestNil = errors.New("crypt.Digest does not wrap an algorithm.Digest")

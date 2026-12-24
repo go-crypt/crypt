@@ -64,6 +64,26 @@ Digests are encoded in the format used by [Passlib] i.e. `$pbkdf2-sha256$310000$
 `$pbkdf2-sha256$i=310000,l=32$<salt>$<key>` with the standard Base64 encoding without padding can also be decoded, where
 the `l` parameter is optional.
 
+#### Cisco
+
+The Cisco digests are existing algorithms, most of which have a different encoding. These are converted when they are
+decoded, so the decoder for the relevant algorithm must be registered, and the resulting digest is encoded in the standard
+format of that algorithm instead of the Cisco format.
+
+|  Type   |        Format        |                    Algorithm                    |
+|:-------:|:--------------------:|:-----------------------------------------------:|
+|    5    |        `$1$`         |              md5crypt (no conversion)           |
+|    8    |        `$8$`         |     PBKDF2 with SHA256 and 20000 iterations     |
+|    9    |        `$9$`         |        scrypt with `ln=14`, `r=1`, `p=1`        |
+|   10    |        `$6$`         |          SHA-crypt SHA512 (no conversion)       |
+|   ASA   |      `$sha512$`      |               PBKDF2 with SHA512                |
+
+The type 8 and type 9 parameters are fixed and are weaker than current recommendations.
+
+The conversion happens before the decoder for the identifier is chosen. If you have your own decoder for one of these, then
+also register the format with `RegisterDecodePrefix`, for example `$8$`, and it will receive the digest
+unchanged, except that the LDAP `{CRYPT}` prefix is removed.
+
 #### bcrypt-sha256
 
 This algorithm was thought of by the developers of [Passlib]. It circumvents the issue in bcrypt where the maximum
@@ -83,9 +103,6 @@ a HMAC-SHA-256 function the salt as the key is supported. The bcrypt-sha256 vers
 |    Algorithm    |                       Reasoning                       |
 |:---------------:|:-----------------------------------------------------:|
 | Type 7 (cisco)  | Explicit Backwards Compatibility and Interoperability |
-| Type 8 (cisco)  | Explicit Backwards Compatibility and Interoperability |
-| Type 9 (cisco)  | Explicit Backwards Compatibility and Interoperability |
-| Type 10 (cisco) | Explicit Backwards Compatibility and Interoperability |
 |  LDAP RFC2307   | Explicit Backwards Compatibility and Interoperability |
 
 Additional support for LDAP specific formats is also very likely, either via normalization and encoding options or via
