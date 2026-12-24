@@ -55,15 +55,33 @@ func NewNullDigestDecode(encodedDigest string) (digest *NullDigest, err error) {
 	return &NullDigest{digest: d}, nil
 }
 
-// Digest is a decorator struct which wraps the algorithm.Digest and adds sql.Scanner/driver.Valuer,
+// GlobalDecoder is an algorithm.Decoder which uses the global decoder in the same way as Decode.
+type GlobalDecoder struct{}
+
+// Decode implements algorithm.Decoder.
+func (GlobalDecoder) Decode(encodedDigest string) (digest algorithm.Digest, err error) {
+	return Decode(encodedDigest)
+}
+
+// Digest is a DigestOf which decodes with the global decoder.
+type Digest = DigestOf[GlobalDecoder]
+
+// NullDigest is a NullDigestOf which decodes with the global decoder.
+type NullDigest = NullDigestOf[GlobalDecoder]
+
+// DigestOf is a decorator struct which wraps the algorithm.Digest and adds sql.Scanner/driver.Valuer,
 // encoding.TextMarshaler/encoding.TextUnmarshaler, and encoding.BinaryMarshaler/encoding.BinaryUnmarshaler
 // implementations.
-type Digest struct {
+//
+// The zero value of D is used to decode, so D should be a type which works without being initialized such as an empty
+// struct. As the decoder is part of the type it can't be omitted by mistake, regardless of where the value is nested. This
+// makes it possible to restrict what can be decoded from an untrusted source, for example with Decoder.DecodeWithPolicy.
+type DigestOf[D algorithm.Decoder] struct {
 	digest algorithm.Digest
 }
 
 // Encode decorates the algorithm.Digest Encode function.
-func (d Digest) Encode() string {
+func (d DigestOf[D]) Encode() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -73,17 +91,17 @@ func (d Digest) Encode() string {
 
 // Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
 // formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
-func (d Digest) Format(state fmt.State, _ rune) {
+func (d DigestOf[D]) Format(state fmt.State, _ rune) {
 	_, _ = io.WriteString(state, redact(d.digest))
 }
 
 // LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
-func (d Digest) LogValue() slog.Value {
+func (d DigestOf[D]) LogValue() slog.Value {
 	return slog.StringValue(redact(d.digest))
 }
 
 // String decorates the algorithm.Digest String function. Unlike the output of the fmt package this is not redacted.
-func (d Digest) String() string {
+func (d DigestOf[D]) String() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -92,7 +110,7 @@ func (d Digest) String() string {
 }
 
 // MatchBytes decorates the algorithm.Digest MatchBytes function.
-func (d *Digest) MatchBytes(passwordBytes []byte) (match bool) {
+func (d *DigestOf[D]) MatchBytes(passwordBytes []byte) (match bool) {
 	if d.digest == nil {
 		return false
 	}
@@ -101,7 +119,7 @@ func (d *Digest) MatchBytes(passwordBytes []byte) (match bool) {
 }
 
 // MatchAdvanced decorates the algorithm.Digest MatchAdvanced function.
-func (d *Digest) MatchAdvanced(password string) (match bool, err error) {
+func (d *DigestOf[D]) MatchAdvanced(password string) (match bool, err error) {
 	if d.digest == nil {
 		return false, ErrDigestNil
 	}
@@ -110,7 +128,7 @@ func (d *Digest) MatchAdvanced(password string) (match bool, err error) {
 }
 
 // MatchBytesAdvanced decorates the algorithm.Digest MatchBytesAdvanced function.
-func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error) {
+func (d *DigestOf[D]) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error) {
 	if d.digest == nil {
 		return false, ErrDigestNil
 	}
@@ -119,7 +137,7 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 }
 
 // Match decorates the algorithm.Digest Match function.
-func (d *Digest) Match(password string) (match bool) {
+func (d *DigestOf[D]) Match(password string) (match bool) {
 	if d.digest == nil {
 		return false
 	}
@@ -128,7 +146,7 @@ func (d *Digest) Match(password string) (match bool) {
 }
 
 // Key returns the key which is the final result of this digest.
-func (d *Digest) Key() (key []byte) {
+func (d *DigestOf[D]) Key() (key []byte) {
 	if d.digest == nil {
 		return nil
 	}
@@ -137,7 +155,7 @@ func (d *Digest) Key() (key []byte) {
 }
 
 // Salt returns the salt used to generate this digest.
-func (d *Digest) Salt() (salt []byte) {
+func (d *DigestOf[D]) Salt() (salt []byte) {
 	if d.digest == nil {
 		return nil
 	}
@@ -147,7 +165,7 @@ func (d *Digest) Salt() (salt []byte) {
 
 // Describe decorates the algorithm.Digest Describe function. The algorithm.Description is empty if there is no
 // algorithm.Digest.
-func (d *Digest) Describe() (description algorithm.Description) {
+func (d *DigestOf[D]) Describe() (description algorithm.Description) {
 	if d.digest == nil {
 		return algorithm.Description{}
 	}
@@ -156,7 +174,7 @@ func (d *Digest) Describe() (description algorithm.Description) {
 }
 
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
-func (d *Digest) Unwrap() algorithm.Digest {
+func (d *DigestOf[D]) Unwrap() algorithm.Digest {
 	if d == nil {
 		return nil
 	}
@@ -165,7 +183,7 @@ func (d *Digest) Unwrap() algorithm.Digest {
 }
 
 // Value implements driver.Valuer.
-func (d Digest) Value() (value driver.Value, err error) {
+func (d DigestOf[D]) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return "", nil
 	}
@@ -174,18 +192,18 @@ func (d Digest) Value() (value driver.Value, err error) {
 }
 
 // Scan implements sql.Scanner.
-func (d *Digest) Scan(src any) (err error) {
+func (d *DigestOf[D]) Scan(src any) (err error) {
 	switch digest := src.(type) {
 	case nil:
 		return fmt.Errorf("invalid type for crypt.Digest: can't scan nil value into crypt.Digest: use crypt.NullDigest instead")
 	case string:
-		if d.digest, err = Decode(digest); err != nil {
+		if d.digest, err = decodeWith[D](digest); err != nil {
 			return err
 		}
 
 		return nil
 	case []byte:
-		if d.digest, err = Decode(string(digest)); err != nil {
+		if d.digest, err = decodeWith[D](string(digest)); err != nil {
 			return err
 		}
 
@@ -196,7 +214,7 @@ func (d *Digest) Scan(src any) (err error) {
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (d Digest) MarshalText() (data []byte, err error) {
+func (d DigestOf[D]) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return []byte(""), nil
 	}
@@ -205,14 +223,14 @@ func (d Digest) MarshalText() (data []byte, err error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (d *Digest) UnmarshalText(data []byte) (err error) {
+func (d *DigestOf[D]) UnmarshalText(data []byte) (err error) {
 	if len(data) == 0 {
 		return fmt.Errorf("can't unmarhsal empty data to crypt.Digest")
 	}
 
 	var digest algorithm.Digest
 
-	if digest, err = Decode(string(data)); err != nil {
+	if digest, err = decodeWith[D](string(data)); err != nil {
 		return err
 	}
 
@@ -222,22 +240,22 @@ func (d *Digest) UnmarshalText(data []byte) (err error) {
 }
 
 // MarshalBinary implements encoding.BinaryMarshaler.
-func (d Digest) MarshalBinary() (data []byte, err error) {
+func (d DigestOf[D]) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
 // UnmarshalBinary implements encoding.BinaryUnmarshaler.
-func (d *Digest) UnmarshalBinary(data []byte) (err error) {
+func (d *DigestOf[D]) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
 }
 
-// NullDigest is variation of crypt.Digest which accepts nulls.
-type NullDigest struct {
+// NullDigestOf is variation of DigestOf which accepts nulls.
+type NullDigestOf[D algorithm.Decoder] struct {
 	digest algorithm.Digest
 }
 
 // Encode decorates the algorithm.Digest Encode function.
-func (d NullDigest) Encode() string {
+func (d NullDigestOf[D]) Encode() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -247,17 +265,17 @@ func (d NullDigest) Encode() string {
 
 // Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
 // formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
-func (d NullDigest) Format(state fmt.State, _ rune) {
+func (d NullDigestOf[D]) Format(state fmt.State, _ rune) {
 	_, _ = io.WriteString(state, redact(d.digest))
 }
 
 // LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
-func (d NullDigest) LogValue() slog.Value {
+func (d NullDigestOf[D]) LogValue() slog.Value {
 	return slog.StringValue(redact(d.digest))
 }
 
 // String decorates the algorithm.Digest String function. Unlike the output of the fmt package this is not redacted.
-func (d NullDigest) String() string {
+func (d NullDigestOf[D]) String() string {
 	if d.digest == nil {
 		return ""
 	}
@@ -266,7 +284,7 @@ func (d NullDigest) String() string {
 }
 
 // Match decorates the algorithm.Digest Match function.
-func (d *NullDigest) Match(password string) (match bool) {
+func (d *NullDigestOf[D]) Match(password string) (match bool) {
 	if d.digest == nil {
 		return false
 	}
@@ -275,7 +293,7 @@ func (d *NullDigest) Match(password string) (match bool) {
 }
 
 // MatchBytes decorates the algorithm.Digest MatchBytes function.
-func (d *NullDigest) MatchBytes(passwordBytes []byte) (match bool) {
+func (d *NullDigestOf[D]) MatchBytes(passwordBytes []byte) (match bool) {
 	if d.digest == nil {
 		return false
 	}
@@ -284,7 +302,7 @@ func (d *NullDigest) MatchBytes(passwordBytes []byte) (match bool) {
 }
 
 // MatchAdvanced decorates the algorithm.Digest MatchAdvanced function.
-func (d *NullDigest) MatchAdvanced(password string) (match bool, err error) {
+func (d *NullDigestOf[D]) MatchAdvanced(password string) (match bool, err error) {
 	if d.digest == nil {
 		return false, nil
 	}
@@ -293,7 +311,7 @@ func (d *NullDigest) MatchAdvanced(password string) (match bool, err error) {
 }
 
 // MatchBytesAdvanced decorates the algorithm.Digest MatchBytesAdvanced function.
-func (d *NullDigest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error) {
+func (d *NullDigestOf[D]) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error) {
 	if d.digest == nil {
 		return false, nil
 	}
@@ -302,7 +320,7 @@ func (d *NullDigest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err e
 }
 
 // Key returns the key which is the final result of this digest.
-func (d *NullDigest) Key() (key []byte) {
+func (d *NullDigestOf[D]) Key() (key []byte) {
 	if d.digest == nil {
 		return nil
 	}
@@ -311,7 +329,7 @@ func (d *NullDigest) Key() (key []byte) {
 }
 
 // Salt returns the salt used to generate this digest.
-func (d *NullDigest) Salt() (salt []byte) {
+func (d *NullDigestOf[D]) Salt() (salt []byte) {
 	if d.digest == nil {
 		return nil
 	}
@@ -321,7 +339,7 @@ func (d *NullDigest) Salt() (salt []byte) {
 
 // Describe decorates the algorithm.Digest Describe function. The algorithm.Description is empty if there is no
 // algorithm.Digest.
-func (d *NullDigest) Describe() (description algorithm.Description) {
+func (d *NullDigestOf[D]) Describe() (description algorithm.Description) {
 	if d.digest == nil {
 		return algorithm.Description{}
 	}
@@ -330,7 +348,7 @@ func (d *NullDigest) Describe() (description algorithm.Description) {
 }
 
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
-func (d *NullDigest) Unwrap() algorithm.Digest {
+func (d *NullDigestOf[D]) Unwrap() algorithm.Digest {
 	if d == nil {
 		return nil
 	}
@@ -339,7 +357,7 @@ func (d *NullDigest) Unwrap() algorithm.Digest {
 }
 
 // Value implements driver.Valuer.
-func (d NullDigest) Value() (value driver.Value, err error) {
+func (d NullDigestOf[D]) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return nil, nil
 	}
@@ -348,7 +366,7 @@ func (d NullDigest) Value() (value driver.Value, err error) {
 }
 
 // Scan implements sql.Scanner.
-func (d *NullDigest) Scan(src any) (err error) {
+func (d *NullDigestOf[D]) Scan(src any) (err error) {
 	switch digest := src.(type) {
 	case nil:
 		d.digest = nil
@@ -361,7 +379,7 @@ func (d *NullDigest) Scan(src any) (err error) {
 			return nil
 		}
 
-		if d.digest, err = Decode(digest); err != nil {
+		if d.digest, err = decodeWith[D](digest); err != nil {
 			return err
 		}
 
@@ -373,7 +391,7 @@ func (d *NullDigest) Scan(src any) (err error) {
 			return nil
 		}
 
-		if d.digest, err = Decode(string(digest)); err != nil {
+		if d.digest, err = decodeWith[D](string(digest)); err != nil {
 			return err
 		}
 
@@ -384,7 +402,7 @@ func (d *NullDigest) Scan(src any) (err error) {
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (d NullDigest) MarshalText() (data []byte, err error) {
+func (d NullDigestOf[D]) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return nil, nil
 	}
@@ -393,7 +411,7 @@ func (d NullDigest) MarshalText() (data []byte, err error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (d *NullDigest) UnmarshalText(data []byte) (err error) {
+func (d *NullDigestOf[D]) UnmarshalText(data []byte) (err error) {
 	if len(data) == 0 {
 		d.digest = nil
 
@@ -402,7 +420,7 @@ func (d *NullDigest) UnmarshalText(data []byte) (err error) {
 
 	var digest algorithm.Digest
 
-	if digest, err = Decode(string(data)); err != nil {
+	if digest, err = decodeWith[D](string(data)); err != nil {
 		return err
 	}
 
@@ -412,13 +430,19 @@ func (d *NullDigest) UnmarshalText(data []byte) (err error) {
 }
 
 // MarshalBinary implements encoding.BinaryMarshaler.
-func (d NullDigest) MarshalBinary() (data []byte, err error) {
+func (d NullDigestOf[D]) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
 // UnmarshalBinary implements encoding.BinaryUnmarshaler.
-func (d *NullDigest) UnmarshalBinary(data []byte) (err error) {
+func (d *NullDigestOf[D]) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
+}
+
+func decodeWith[D algorithm.Decoder](encodedDigest string) (digest algorithm.Digest, err error) {
+	var decoder D
+
+	return decoder.Decode(encodedDigest)
 }
 
 // redact returns a representation of the digest without the salt or key. It intentionally can't be decoded, so storing it

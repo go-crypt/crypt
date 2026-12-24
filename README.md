@@ -250,6 +250,27 @@ func main() {
 }
 ```
 
+#### Decoding from JSON or a Database
+
+The `crypt.Digest` and `crypt.NullDigest` types always use the global decoder, which has no policy. Use `crypt.DigestOf`
+or `crypt.NullDigestOf` with your own decoder type to apply one. The decoder is part of the type, so it's used wherever
+the value is nested. The following uses a `decoder` and `policy` created as above at the package level.
+
+```go
+type ImportDecoder struct{}
+
+func (ImportDecoder) Decode(encodedDigest string) (algorithm.Digest, error) {
+    return decoder.DecodeWithPolicy(encodedDigest, policy)
+}
+
+type ImportRequest struct {
+    Password crypt.DigestOf[ImportDecoder] `json:"password"`
+}
+```
+
+These types are redacted when formatted with the `fmt` package or logged with the `log/slog` package. Use the `Encode`
+method to obtain the encoded digest.
+
 ### Checking a Password Against a Hash
 
 This method of checking passwords is quick and dirty and most useful when users are providing the hash as the input such

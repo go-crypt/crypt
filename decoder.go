@@ -150,6 +150,10 @@ func (d *Decoder) DecodeWithPolicy(encodedDigest string, policy Policy) (digest 
 }
 
 func (d *Decoder) decode(encodedDigest string) (digest algorithm.Digest, err error) {
+	if d == nil {
+		return nil, fmt.Errorf("can't decode with a nil decoder")
+	}
+
 	if key, ok := d.matchPrefix(encodedDigest); ok {
 		return d.decoders[key](encodedDigest)
 	}
