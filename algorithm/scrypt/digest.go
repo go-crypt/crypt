@@ -105,7 +105,8 @@ func (d *Digest) validate() (err error) {
 
 	nr := math.MaxInt / 128 / d.r
 
-	if n := d.n(); n > nr {
+	// This must not use the n method, as the value overflows an int on 32-bit platforms before it can be compared.
+	if n := uint64(1) << d.ln; n > uint64(nr) {
 		return fmt.Errorf("%w: parameter '%s' when raised to the power of 2 must be less than or equal to %d (%d / r) but it is set to '%d' which is equal to '%d'", algorithm.ErrEncodedHashInvalidOptionValue, oLN, nr, math.MaxInt/128, d.ln, n)
 	}
 
@@ -116,6 +117,44 @@ func (d *Digest) validate() (err error) {
 	}
 
 	return nil
+}
+
+// Describe returns the algorithm.Description of this scrypt.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.String(),
+		Identifier: d.variant.Prefix(),
+		Parameters: map[algorithm.Parameter]uint64{
+			algorithm.ParameterCost:        uint64(d.ln),
+			algorithm.ParameterMemory:      d.memory(),
+			algorithm.ParameterBlockSize:   uint64(d.r),
+			algorithm.ParameterParallelism: uint64(d.p),
+		},
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
+// memory returns the memory used to compute the key in KiB rounded up. The validation ensures the value of N is not more
+// than an int can represent, and that the total can't overflow.
+func (d *Digest) memory() uint64 {
+	n, r, p := uint64(d.n()), uint64(d.r), uint64(d.p)
+
+	// These are all in units of 128 bytes. The cost table has N elements with a size of r, and there are p blocks which also
+	// have a size of r.
+	units := (n + p) * r
+
+	switch d.variant {
+	case VariantYescrypt:
+		// The working buffer, and the 12 KiB substitution boxes.
+		units += max(r, 2) + 96
+	default:
+		// The working buffer.
+		units += 2 * r
+	}
+
+	return (units + 7) / 8
 }
 
 func (d *Digest) defaults() {

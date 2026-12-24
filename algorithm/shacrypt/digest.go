@@ -79,6 +79,20 @@ func (d *Digest) Salt() (salt []byte) {
 	return d.salt
 }
 
+// Describe returns the algorithm.Description of this shacrypt.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.String(),
+		Identifier: d.variant.Prefix(),
+		Parameters: map[algorithm.Parameter]uint64{
+			algorithm.ParameterIterations: uint64(d.iterations),
+		},
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	switch d.variant {
 	case VariantSHA256, VariantSHA512:

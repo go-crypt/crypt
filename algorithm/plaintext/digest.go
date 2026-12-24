@@ -84,6 +84,17 @@ func (d *Digest) Salt() (salt []byte) {
 	return nil
 }
 
+// Describe returns the algorithm.Description of this plaintext.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.Prefix(),
+		Identifier: d.variant.Prefix(),
+		Parameters: map[algorithm.Parameter]uint64{},
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	switch d.variant {
 	case VariantPlainText, VariantBase64:
