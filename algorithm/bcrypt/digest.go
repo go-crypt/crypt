@@ -1,6 +1,7 @@
 package bcrypt
 
 import (
+	"bytes"
 	"crypto/subtle"
 	"fmt"
 
@@ -48,6 +49,10 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	}
 
 	input := d.variant.EncodeInput(passwordBytes, d.salt)
+
+	if d.variant == VariantStandard && d.version == AlgIdentifierUnversioned {
+		input = repeatInput(input)
+	}
 
 	var key []byte
 
@@ -97,6 +102,17 @@ func (d *Digest) defaults() {
 	if d.iterations < IterationsMin {
 		d.iterations = IterationsDefault
 	}
+}
+
+// repeatInput returns the input for the unversioned identifier. The key schedule repeats the input until it has 72 bytes, and
+// for every other version this includes a NUL terminator which is always added by the bcrypt package. As it's only added
+// after the input, repeating the input to the maximum length beforehand results in the NUL terminator not being used.
+func repeatInput(input []byte) []byte {
+	if len(input) == 0 || len(input) >= PasswordInputSizeMax {
+		return input
+	}
+
+	return bytes.Repeat(input, PasswordInputSizeMax/len(input)+1)[:PasswordInputSizeMax]
 }
 
 func isASCII(b []byte) bool {

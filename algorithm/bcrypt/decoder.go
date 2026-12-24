@@ -44,11 +44,15 @@ func RegisterDecoderStandard(r algorithm.DecoderRegister) (err error) {
 		return err
 	}
 
-	if err = r.RegisterDecodeFunc(AlgIdentifierUnversioned, decodefunc); err != nil {
-		return err
-	}
-
 	return nil
+}
+
+// RegisterDecoderUnversioned registers specifically the decoder for the unversioned identifier i.e. $2$ with the
+// algorithm.DecoderRegister. This is not registered by RegisterDecoder or RegisterDecoderStandard, as this version doesn't
+// separate the repetitions of a password. This means a password matches the digest of the same password repeated, for example
+// the digest of 'passwordpassword' matches 'password'. It's only intended for upgrading existing digests.
+func RegisterDecoderUnversioned(r algorithm.DecoderRegister) (err error) {
+	return r.RegisterDecodeFunc(AlgIdentifierUnversioned, DecodeVariant(VariantStandard))
 }
 
 // RegisterDecoderSHA256 registers specifically the sha256 decoder variant with the algorithm.DecoderRegister.
