@@ -82,6 +82,25 @@ func (d *Digest) Salt() (salt []byte) {
 	return d.salt
 }
 
+// Describe returns the algorithm.Description of this md5crypt.Digest. The iterations are only reported for
+// the Sun variant and are the encoded value, which excludes IterationsSunBase.
+func (d *Digest) Describe() (description algorithm.Description) {
+	parameters := map[algorithm.Parameter]uint64{}
+
+	if d.variant == VariantSun {
+		parameters[algorithm.ParameterIterations] = uint64(d.iterations)
+	}
+
+	return algorithm.Description{
+		Algorithm:  AlgName,
+		Variant:    d.variant.String(),
+		Identifier: d.variant.Prefix(),
+		Parameters: parameters,
+		SaltLength: len(d.salt),
+		KeyLength:  len(d.key),
+	}
+}
+
 func (d *Digest) defaults() {
 	switch d.variant {
 	case VariantStandard, VariantSun:

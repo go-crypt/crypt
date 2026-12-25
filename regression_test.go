@@ -133,6 +133,7 @@ type stubDigest struct {
 	name string
 }
 
+func (d *stubDigest) Describe() algorithm.Description         { return algorithm.Description{} }
 func (d *stubDigest) Encode() string                          { return d.name }
 func (d *stubDigest) String() string                          { return d.name }
 func (d *stubDigest) Key() []byte                             { return nil }

@@ -132,6 +132,16 @@ func (d *Digest) Salt() (salt []byte) {
 	return d.digest.Salt()
 }
 
+// Describe decorates the algorithm.Digest Describe function. The algorithm.Description is empty if there is no
+// algorithm.Digest.
+func (d *Digest) Describe() (description algorithm.Description) {
+	if d.digest == nil {
+		return algorithm.Description{}
+	}
+
+	return d.digest.Describe()
+}
+
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
 func (d *Digest) Unwrap() algorithm.Digest {
 	if d == nil {
@@ -283,6 +293,16 @@ func (d *NullDigest) Salt() (salt []byte) {
 	}
 
 	return d.digest.Salt()
+}
+
+// Describe decorates the algorithm.Digest Describe function. The algorithm.Description is empty if there is no
+// algorithm.Digest.
+func (d *NullDigest) Describe() (description algorithm.Description) {
+	if d.digest == nil {
+		return algorithm.Description{}
+	}
+
+	return d.digest.Describe()
 }
 
 // Unwrap returns the decorated algorithm.Digest. Implements algorithm.DigestUnwrapper.
