@@ -138,6 +138,21 @@ func (d *Decoder) Decode(encodedDigest string) (digest algorithm.Digest, err err
 	return digest, nil
 }
 
+// DecodeWithPolicy is the same as Decode except it also returns an error if the digest is not acceptable according to the
+// Policy. Errors caused by the Policy wrap ErrDigestPolicy. This should be used for encoded digests from an untrusted
+// source, as Decode accepts any cost parameters the algorithm supports.
+func (d *Decoder) DecodeWithPolicy(encodedDigest string, policy Policy) (digest algorithm.Digest, err error) {
+	if digest, err = d.decode(encodedDigest); err != nil {
+		return nil, err
+	}
+
+	if err = policy.Check(digest); err != nil {
+		return nil, err
+	}
+
+	return digest, nil
+}
+
 func (d *Decoder) decode(encodedDigest string) (digest algorithm.Digest, err error) {
 	if key, ok := d.matchPrefix(encodedDigest); ok {
 		return d.decoders[key](encodedDigest)

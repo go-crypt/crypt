@@ -209,6 +209,53 @@ func main() {
 }
 ```
 
+### Decoding a Digest from an Untrusted Source
+
+The cost parameters are part of an encoded digest, so whoever provides one also decides how much memory and time it takes
+to check a password against it. When importing digests from another system use the `DecodeWithPolicy` method to limit
+these. A digest is rejected if no rule applies to it, or if it has a cost parameter which the rule has no limit for.
+
+The limits below are only an example and should be adjusted for your particular use case.
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+
+    "github.com/go-crypt/crypt"
+    "github.com/go-crypt/crypt/algorithm"
+    "github.com/go-crypt/crypt/algorithm/argon2"
+)
+
+func main() {
+    policy := crypt.Policy{
+        {
+            Algorithm: argon2.AlgName,
+            Variants:  []string{argon2.VariantID.String()},
+            Parameters: map[algorithm.Parameter]crypt.PolicyRange{
+                algorithm.ParameterMemory:      {Min: 19456, Max: 262144},
+                algorithm.ParameterIterations:  {Min: 1, Max: 10},
+                algorithm.ParameterParallelism: {Min: 1, Max: 8},
+            },
+            SaltLength: crypt.PolicyRange{Min: 8, Max: 64},
+            KeyLength:  crypt.PolicyRange{Min: 16, Max: 64},
+        },
+    }
+
+    decoder := crypt.NewDecoder()
+
+    if err := argon2.RegisterDecoderArgon2id(decoder); err != nil {
+        panic(err)
+    }
+
+    _, err := decoder.DecodeWithPolicy("$argon2id$v=19$m=2097152,t=1,p=4$BjVeoTI4ntTQc0WkFQdLWg$OAUnkkyx5STI0Ixl+OSpv4JnI6J1TYWKuCuvIbUGHTY", policy)
+
+    fmt.Printf("Digest Rejected By Policy: %t\n", errors.Is(err, crypt.ErrDigestPolicy))
+}
+```
+
 ### Checking a Password Against a Hash
 
 This method of checking passwords is quick and dirty and most useful when users are providing the hash as the input such
