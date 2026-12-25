@@ -170,6 +170,13 @@ func (d *Decoder) decode(encodedDigest string) (digest algorithm.Digest, err err
 		return d.decoders[key](encodedDigest)
 	}
 
+	// The prefix of a digest in the LDAP {CRYPT} scheme must also be matched before it's converted to another format.
+	if unwrapped, ok := strings.CutPrefix(encodedDigest, StorageFormatPrefixLDAPCrypt); ok && strings.HasPrefix(unwrapped, encoding.DelimiterStr) {
+		if key, ok := d.matchPrefix(unwrapped); ok {
+			return d.decoders[key](unwrapped)
+		}
+	}
+
 	encodedDigest = Normalize(encodedDigest)
 
 	if len(encodedDigest) == 0 || rune(encodedDigest[0]) != encoding.Delimiter {

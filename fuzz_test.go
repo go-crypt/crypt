@@ -1,6 +1,7 @@
 package crypt
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -37,7 +38,18 @@ func FuzzNormalize(f *testing.F) {
 	f.Fuzz(func(t *testing.T, encodedDigest string) {
 		normalized := Normalize(encodedDigest)
 
-		if len(normalized) > len(encodedDigest) {
+		limit := len(encodedDigest)
+
+		// The salt of a Cisco digest is encoded and the fixed parameters are added, everything else only removes data.
+		for _, prefix := range []string{StorageFormatPrefixCiscoType8, StorageFormatPrefixCiscoType9, StorageFormatPrefixCiscoASA} {
+			if strings.Contains(encodedDigest, prefix) {
+				limit = limit*4/3 + 32
+
+				break
+			}
+		}
+
+		if len(normalized) > limit {
 			t.Fatalf("Normalize(%q) returned the longer value %q", encodedDigest, normalized)
 		}
 	})
@@ -58,6 +70,9 @@ var corpusDecode = []string{
 	"$5$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeyk",
 	"$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke",
 	"$6$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke",
+	"$8$84486783037343$pYNyVrtyMalQrZLxRi7ZLQS1Fl.jkYCgASUi5P8JNb2",
+	"$9$87023684531115$phio0TBQwaO7KZ8toQFyGFyDvyOzidaypRWN0uKX0hU",
+	"$sha512$5000$8PHy8/T19vf4+fr7/P3+/w==$LBKWUL8vHh8XZOKqak4L+g==",
 	"$1$saltsalt$keykeykeykeykeykeykeyk",
 	"$md5$saltsalt$$keykeykeykeykeykeykeyk",
 	"$md5,rounds=1000$saltsalt$$keykeykeykeykeykeykeyk",
