@@ -147,6 +147,10 @@ func (d *Digest) validate() (err error) {
 		return fmt.Errorf("%w: parameter '%s' when parameter '%s' is %d must be less than %d (%d / p) but it is set to '%d'", algorithm.ErrEncodedHashInvalidOptionValue, oR, oP, d.p, pr, math.MaxInt/128, d.r)
 	}
 
+	if d.variant == VariantYescrypt || d.variant == VariantGostYescrypt {
+		return validateYescrypt(algorithm.ErrEncodedHashInvalidOptionValue, d.ln, d.r)
+	}
+
 	return nil
 }
 

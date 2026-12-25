@@ -41,14 +41,9 @@ func keyGostYescrypt(password, salt []byte, n, r, p, keyLen int) (key []byte, er
 	return outer.Sum(nil), nil
 }
 
-// validateGostYescrypt checks the parameters can be both computed and encoded. The parameters are part of the input of
-// the key derivation in their encoded form, so they can't be truncated.
+// validateGostYescrypt checks the parameters can be both computed and encoded.
 func validateGostYescrypt(kind error, ln, r, p, k int) (err error) {
-	if err = validate.Range(kind, oLN, ln, IterationsMin, settingMaxGostYescrypt); err != nil {
-		return err
-	}
-
-	if err = validate.Range(kind, oR, r, BlockSizeMin, settingMaxGostYescrypt); err != nil {
+	if err = validateYescrypt(kind, ln, r); err != nil {
 		return err
 	}
 

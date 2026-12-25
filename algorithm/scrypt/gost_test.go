@@ -20,6 +20,10 @@ func TestGostYescrypt(t *testing.T) {
 		{"EmptySalt", "password", "$gy$j9T$$d2YXc18lv8pd79sLJaa2ly5yldVNTtrfeuRhUTy3QO2"},
 		{"LowerCost", "password", "$gy$j75$abcdefgh1234$XOPiWyBXU.kQkzW4kTuwjtjx79H8wsZubMz4A.pOQL/"},
 		{"LongerSalt", "password", "$gy$j8T$GnhCCIF52nWm2IW1oxsBq/$hNu2mRmy47hA1Ux./1CPd/5cqLSJCJslqbq.xN32XCA"},
+		{"BlockSize48", "password", "$gy$j5j$saltsaltsaltsalt$XP9Jw97thSbJFC6drO2g8NubHeCVo9C3tPZtgs4ObA5"},
+		{"BlockSize49", "password", "$gy$j5k.$saltsaltsaltsalt$aiZHPFxYy4QkDkVwTSjcklbfE2kDFvmphFDUdewAO/1"},
+		{"BlockSize64", "password", "$gy$j5kD$saltsaltsaltsalt$mUR2ZjaPvdZkCbjHb27dU1C73QZPuJHhVUOQlq7irr3"},
+		{"BlockSize65", "password", "$gy$j5kE$saltsaltsaltsalt$J53PwVQlJZM9OLmW6e7LWiTojOMZzqJay8N4vQ30j/7"},
 		{"Unicode", "пароль", "$gy$j8T$GnhCCIF52nWm2IW1oxsBq/$c/L4qUnbfHJBtrjnYlIcr9ljR9A0KSa/MKGYIVAI5E."},
 	}
 
@@ -67,7 +71,7 @@ func TestGostYescryptHasher(t *testing.T) {
 }
 
 func TestGostYescryptInvalid(t *testing.T) {
-	for name, opt := range map[string]Opt{"P": WithP(2), "K": WithK(64), "LN": WithLN(49), "R": WithR(49)} {
+	for name, opt := range map[string]Opt{"P": WithP(2), "K": WithK(64), "LN": WithLN(33), "R": WithR(1 << 30)} {
 		t.Run(name, func(t *testing.T) {
 			_, err := NewGostYescrypt(opt)
 			assert.ErrorIs(t, err, algorithm.ErrParameterInvalid)

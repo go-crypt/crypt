@@ -173,6 +173,12 @@ func (h *Hasher) validate() (err error) {
 		return fmt.Errorf("%w: parameter 'p' must be 1 for the yescrypt variant but is set to '%d'", algorithm.ErrParameterInvalid, h.p)
 	}
 
+	if h.variant == VariantYescrypt {
+		if err = validateYescrypt(algorithm.ErrParameterInvalid, d.ln, d.r); err != nil {
+			return err
+		}
+	}
+
 	if h.variant == VariantGostYescrypt {
 		if err = validateGostYescrypt(algorithm.ErrParameterInvalid, d.ln, d.r, d.p, h.k); err != nil {
 			return err

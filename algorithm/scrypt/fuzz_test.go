@@ -19,6 +19,8 @@ func FuzzDecodeAndMatch(f *testing.F) {
 		"$scrypt$ln=x,r=8,p=1$c2FsdA$a2V5",
 		"$y$j9T$MnjNJEQnQ0trkgi3VmJJ.$FvSc2M9Xr4mDaIzsHpMxu3T5AQZoCfCz.3Xn8OU9pj5",
 		"$gy$j75$abcdefgh1234$XOPiWyBXU.kQkzW4kTuwjtjx79H8wsZubMz4A.pOQL/",
+		"$y$j5kE$saltsaltsaltsalt$jMJ7t2E907n7x5mOucmx6m4X5vFbwAFq38Kd17W9ND6",
+		"$y$j4k$n34PoBLMgFrQVl4Rn34Po/$OYnGdxY8nnGjgZMfKZJ7nF.64/g5wTTvDwKVRVzPIR5",
 		"$gy$$$",
 		"$y$$$",
 		"",

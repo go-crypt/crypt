@@ -35,6 +35,9 @@ const (
 	// IterationsMax is the maximum number of iterations accepted.
 	IterationsMax = 58
 
+	// IterationsMaxYescrypt is the maximum number of iterations accepted by the yescrypt and gost-yescrypt variants.
+	IterationsMaxYescrypt = 32
+
 	// IterationsDefault is the default number of iterations.
 	IterationsDefault = 16
 
@@ -86,6 +89,6 @@ const (
 	// saltLengthMaxGostYescrypt is the maximum salt length libxcrypt accepts.
 	saltLengthMaxGostYescrypt = 64
 
-	// settingMaxGostYescrypt is the maximum value of ln and r which is encoded as a single character.
-	settingMaxGostYescrypt = 48
+	// memoryMaxYescrypt is the maximum size of the cost table in bytes which yescrypt.Key accepts.
+	memoryMaxYescrypt = min(uint64(math.MaxInt), 1<<47)
 )
