@@ -7,6 +7,7 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/random"
+	"github.com/go-crypt/crypt/internal/validate"
 )
 
 // New returns a *sha1crypt.Hasher with the additional opts applied if any.
@@ -116,6 +117,10 @@ func (h *Hasher) hash(password string) (digest algorithm.Digest, err error) {
 func (h *Hasher) hashWithSalt(password string, salt []byte) (digest algorithm.Digest, err error) {
 	if s := len(salt); s > SaltLengthMax || s < SaltLengthMin {
 		return nil, fmt.Errorf("%w: salt bytes must have a length of between %d and %d but has a length of %d", algorithm.ErrSaltInvalid, SaltLengthMin, SaltLengthMax, len(salt))
+	}
+
+	if err = validate.CryptHashSalt(salt); err != nil {
+		return nil, err
 	}
 
 	d := &Digest{

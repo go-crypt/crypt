@@ -90,3 +90,13 @@ func (v Variant) DefaultIterations() int {
 		return IterationsDefaultSHA256
 	}
 }
+
+// keyLength returns the length of the encoded key.
+func (v Variant) keyLength() int {
+	switch v {
+	case VariantSHA256:
+		return keyLengthSHA256
+	default:
+		return keyLengthSHA512
+	}
+}

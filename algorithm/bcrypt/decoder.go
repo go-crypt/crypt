@@ -193,7 +193,12 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 
 				version = true
 			case oT:
-				decoded.version = param.Value
+				switch param.Value {
+				case AlgIdentifier, AlgIdentifierVerA, AlgIdentifierVerX, AlgIdentifierVerY:
+					decoded.version = param.Value
+				default:
+					return nil, fmt.Errorf("%w: option '%s' has an unknown bcrypt version", algorithm.ErrEncodedHashInvalidOptionValue, param.Key)
+				}
 			case oR:
 				decoded.iterations, err = param.Int()
 			default:
@@ -218,8 +223,8 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		return nil, fmt.Errorf("%w: %v", algorithm.ErrEncodedHashSaltEncoding, err)
 	}
 
-	if len(key) == 0 {
-		return nil, fmt.Errorf("%w: key has 0 bytes", algorithm.ErrEncodedHashKeyEncoding)
+	if err = validate.CryptKey(key, bcrypt.EncodedHashSize); err != nil {
+		return nil, err
 	}
 
 	decoded.key = key

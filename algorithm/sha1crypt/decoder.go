@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/validate"
 )
 
 // RegisterDecoder the decoder with the algorithm.DecoderRegister.
@@ -71,6 +72,14 @@ func decode(parts []string) (digest algorithm.Digest, err error) {
 	}
 
 	decoded.salt, decoded.key = []byte(parts[1]), []byte(parts[2])
+
+	if err = validate.CryptSalt(decoded.salt, SaltLengthMax); err != nil {
+		return nil, err
+	}
+
+	if err = validate.CryptKey(decoded.key, keyLength); err != nil {
+		return nil, err
+	}
 
 	return decoded, nil
 }

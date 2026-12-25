@@ -13,13 +13,13 @@ func TestDecodeClampsOutOfRangeRounds(t *testing.T) {
 		digest   string
 		expected string
 	}{
-		{"Zero", "$6$rounds=0$saltsalt$keykeykey", "$6$rounds=1000$saltsalt$keykeykey"},
-		{"BelowMinimum", "$6$rounds=100$saltsalt$keykeykey", "$6$rounds=1000$saltsalt$keykeykey"},
-		{"JustBelowMinimum", "$6$rounds=999$saltsalt$keykeykey", "$6$rounds=1000$saltsalt$keykeykey"},
-		{"JustAboveMaximum", "$6$rounds=1000000000$saltsalt$keykeykey", "$6$rounds=999999999$saltsalt$keykeykey"},
-		{"AboveMaximum", "$6$rounds=4294967295$saltsalt$keykeykey", "$6$rounds=999999999$saltsalt$keykeykey"},
-		{"AboveUint32", "$6$rounds=4294967296$saltsalt$keykeykey", "$6$rounds=999999999$saltsalt$keykeykey"},
-		{"AboveUint64", "$6$rounds=99999999999999999999$saltsalt$keykeykey", "$6$rounds=999999999$saltsalt$keykeykey"},
+		{"Zero", "$6$rounds=0$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"BelowMinimum", "$6$rounds=100$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"JustBelowMinimum", "$6$rounds=999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"JustAboveMaximum", "$6$rounds=1000000000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"AboveMaximum", "$6$rounds=4294967295$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"AboveUint32", "$6$rounds=4294967296$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"AboveUint64", "$6$rounds=99999999999999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke", "$6$rounds=999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
 	}
 
 	for _, tc := range testCases {
@@ -37,10 +37,10 @@ func TestDecodeRejectsInvalidRounds(t *testing.T) {
 		name   string
 		digest string
 	}{
-		{"Empty", "$6$rounds=$saltsalt$keykeykey"},
-		{"Negative", "$6$rounds=-1$saltsalt$keykeykey"},
-		{"NotNumeric", "$6$rounds=abc$saltsalt$keykeykey"},
-		{"AboveUint64NotNumericSuffix", "$6$rounds=99999999999999999999x$saltsalt$keykeykey"},
+		{"Empty", "$6$rounds=$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"Negative", "$6$rounds=-1$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"NotNumeric", "$6$rounds=abc$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"AboveUint64NotNumericSuffix", "$6$rounds=99999999999999999999x$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
 	}
 
 	for _, tc := range testCases {
@@ -90,8 +90,8 @@ func TestDecodeAcceptsRoundsWithinRange(t *testing.T) {
 		name   string
 		digest string
 	}{
-		{"Minimum", "$6$rounds=1000$saltsalt$keykeykey"},
-		{"Maximum", "$6$rounds=999999999$saltsalt$keykeykey"},
+		{"Minimum", "$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
+		{"Maximum", "$6$rounds=999999999$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke"},
 	}
 
 	for _, tc := range testCases {
