@@ -10,10 +10,15 @@ import (
 
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/internal/math"
+	"github.com/go-crypt/crypt/internal/origin"
 )
+
+type source = origin.Origin
 
 // Digest is a digest which handles Argon2 hashes like Argon2id, Argon2i, and Argon2d.
 type Digest struct {
+	source
+
 	variant Variant
 
 	v uint8
@@ -49,8 +54,23 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	return subtle.ConstantTimeCompare(d.key, d.variant.KeyFunc()(passwordBytes, d.salt, d.t, d.m, d.p, uint32(len(d.key)))) == 1, nil
 }
 
-// Encode returns the encoded form of this argon2.Digest.
-func (d *Digest) Encode() (encodedHash string) {
+// Encode returns the exact encoded digest this argon2.Digest was decoded from. If it was not decoded this is the same as
+// using EncodeAs with algorithm.FormatCanonical.
+func (d *Digest) Encode() string {
+	return origin.Encode(d.source, d.canonical())
+}
+
+// EncodeAs returns the encoded form of this argon2.Digest in a specific algorithm.Format. It returns an error which wraps
+// algorithm.ErrFormatUnsupported if this digest can't be represented in the format.
+func (d *Digest) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	if format == algorithm.FormatLDAP {
+		return "{ARGON2}" + d.canonical(), nil
+	}
+
+	return origin.EncodeAs(d, d.source, format, algorithm.FormatPHC, AlgName, d.canonical())
+}
+
+func (d *Digest) canonical() string {
 	return strings.ReplaceAll(fmt.Sprintf(EncodingFmt,
 		d.variant.Prefix(), argon2.Version,
 		d.m, d.t, d.p,
@@ -58,7 +78,16 @@ func (d *Digest) Encode() (encodedHash string) {
 	), "\n", "")
 }
 
-// String returns the storable format of the argon2.Digest encoded hash.
+// WithOrigin returns a copy of this Digest with the encoded digest it was decoded from. It's only for internal use.
+func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	c := *d
+
+	c.SetOrigin(encoded)
+
+	return &c
+}
+
+// String returns the same value as Encode.
 func (d *Digest) String() string {
 	return d.Encode()
 }

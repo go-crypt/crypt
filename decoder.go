@@ -18,6 +18,7 @@ import (
 	"github.com/go-crypt/crypt/algorithm/sha1crypt"
 	"github.com/go-crypt/crypt/algorithm/shacrypt"
 	"github.com/go-crypt/crypt/internal/encoding"
+	"github.com/go-crypt/crypt/internal/origin"
 )
 
 // NewDecoder returns a new empty *Decoder.
@@ -167,6 +168,15 @@ func (d *Decoder) DecodeWithPolicy(encodedDigest string, policy Policy) (digest 
 }
 
 func (d *Decoder) decode(encodedDigest string) (digest algorithm.Digest, err error) {
+	if digest, err = d.decodeNormalized(encodedDigest); err != nil {
+		return nil, err
+	}
+
+	// The value is normalized before it's provided to the algorithm.DecodeFunc, so that isn't always the original.
+	return origin.With(digest, encodedDigest), nil
+}
+
+func (d *Decoder) decodeNormalized(encodedDigest string) (digest algorithm.Digest, err error) {
 	if d == nil {
 		return nil, fmt.Errorf("can't decode with a nil decoder")
 	}

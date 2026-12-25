@@ -36,6 +36,9 @@ var (
 	// encoding.
 	ErrEncodedHashSaltEncoding = errors.New("provided encoded hash has a salt value that can't be decoded")
 
+	// ErrFormatUnsupported is returned when a Digest can't be encoded in a Format.
+	ErrFormatUnsupported = errors.New("format is not supported")
+
 	// ErrKeyDerivation is returned when a Key function returns an error.
 	ErrKeyDerivation = errors.New("failed to derive the key with the provided parameters")
 

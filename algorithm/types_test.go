@@ -10,6 +10,7 @@ import (
 type testDigest struct{}
 
 func (d *testDigest) String() string                          { return "" }
+func (d *testDigest) EncodeAs(Format) (string, error)         { return d.Encode(), nil }
 func (d *testDigest) Encode() string                          { return "" }
 func (d *testDigest) Key() []byte                             { return nil }
 func (d *testDigest) Salt() []byte                            { return nil }

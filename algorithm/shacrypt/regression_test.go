@@ -5,6 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/go-crypt/crypt/algorithm"
 )
 
 func TestDecodeClampsOutOfRangeRounds(t *testing.T) {
@@ -27,7 +29,11 @@ func TestDecodeClampsOutOfRangeRounds(t *testing.T) {
 			digest, err := Decode(tc.digest)
 
 			require.NoError(t, err)
-			assert.Equal(t, tc.expected, digest.Encode())
+			assert.Equal(t, tc.digest, digest.Encode())
+
+			canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, canonical)
 		})
 	}
 }
@@ -80,7 +86,11 @@ func TestDecodeRoundsTooLowSpecVectors(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.True(t, match)
-			assert.Equal(t, tc.expected, digest.Encode())
+			assert.Equal(t, tc.digest, digest.Encode())
+
+			canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, canonical)
 		})
 	}
 }

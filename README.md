@@ -60,10 +60,10 @@ The original version of bcrypt which has the `2` identifier doesn't separate the
 
 #### PBKDF2
 
-Digests are encoded in the format used by [Passlib] i.e. `$pbkdf2-sha256$310000$<salt>$<key>` with the
+The canonical format is the one used by [Passlib] i.e. `$pbkdf2-sha256$310000$<salt>$<key>` with the
 [Base64 (Adapted)](#base64-adapted) encoding. The [PHC string format] with parameters i.e.
-`$pbkdf2-sha256$i=310000,l=32$<salt>$<key>` with the standard Base64 encoding without padding can also be decoded, where
-the `l` parameter is optional.
+`$pbkdf2-sha256$i=310000,l=32$<salt>$<key>` with the standard Base64 encoding without padding is also supported, where
+the `l` parameter is optional when decoding.
 
 #### LDAP
 
@@ -81,8 +81,7 @@ systems and are not in the default decoder. The names of the schemes are not cas
 #### Cisco
 
 The Cisco digests are existing algorithms, most of which have a different encoding. These are converted when they are
-decoded, so the decoder for the relevant algorithm must be registered, and the resulting digest is encoded in the standard
-format of that algorithm instead of the Cisco format.
+decoded, so the decoder for the relevant algorithm must be registered.
 
 |  Type   |        Format        |                    Algorithm                    |
 |:-------:|:--------------------:|:-----------------------------------------------:|
@@ -317,6 +316,55 @@ encoded digest. If you log a type which contains one of these types it must impl
 ```go
 func (u User) LogValue() slog.Value {
     return slog.GroupValue(slog.String("name", u.Name), slog.Any("password", u.Password))
+}
+```
+
+### Choosing the Format a Digest Is Encoded In
+
+The `Encode` method returns exactly what the digest was decoded from. To convert it use `crypt.Encode` with the formats
+you prefer, where the first one the algorithm supports is used.
+
+```go
+// Use the PHC string format if the algorithm has one, otherwise use the canonical format.
+encoded, err := crypt.Encode(digest, algorithm.FormatPHC, algorithm.FormatCanonical)
+```
+
+|          Format             |                               Result                                |
+|:---------------------------:|:-------------------------------------------------------------------:|
+| `algorithm.FormatOriginal`  |          exactly what was decoded, the same as `Encode`             |
+| `algorithm.FormatCanonical` |      what a hasher produces, which every algorithm supports         |
+|    `algorithm.FormatPHC`    |                      the [PHC string format]                        |
+|    `algorithm.FormatMCF`    |                     the [Modular Crypt Format]                      |
+|   `algorithm.FormatLDAP`    | the [LDAP](#ldap) format i.e. `{CRYPT}`, `{ARGON2}`, or `{SSHA}`    |
+| `pbkdf2.FormatCiscoType8`   |        the [Cisco](#cisco) type 8 format, if it's compatible        |
+| `pbkdf2.FormatCiscoASA`     |         the [Cisco](#cisco) ASA format, if it's compatible          |
+| `scrypt.FormatCiscoType9`   |        the [Cisco](#cisco) type 9 format, if it's compatible        |
+
+An error which wraps `algorithm.ErrFormatUnsupported` is returned if none of the formats are supported. A specialized format
+can be added by implementing the `algorithm.Format` interface, or with a function:
+
+```go
+// The scheme Dovecot uses for bcrypt.
+var FormatDovecotBcrypt = algorithm.FormatFunc(func(digest algorithm.Digest) (string, error) {
+    if digest.Describe().Algorithm != bcrypt.AlgName {
+        return "", algorithm.ErrFormatUnsupported
+    }
+
+    encoded, err := digest.EncodeAs(algorithm.FormatMCF)
+    if err != nil {
+        return "", err
+    }
+
+    return "{BLF-CRYPT}" + encoded, nil
+})
+```
+
+To apply this to every value which is stored in a database or marshaled, add an `Encode` method to the decoder type of a
+`crypt.DigestOf` or `crypt.NullDigestOf`:
+
+```go
+func (ImportDecoder) Encode(digest algorithm.Digest) (string, error) {
+    return crypt.Encode(digest, algorithm.FormatPHC, algorithm.FormatCanonical)
 }
 ```
 

@@ -35,11 +35,16 @@ func TestDecodeCisco(t *testing.T) {
 			assert.True(t, digest.Match(tc.password))
 			assert.False(t, digest.Match("invalid"))
 			assert.Equal(t, tc.identifier, digest.Describe().Identifier)
-			assert.True(t, strings.HasPrefix(digest.Encode(), tc.prefix), digest.Encode())
+			assert.Equal(t, tc.have, digest.Encode())
 
-			again, err := decoder.Decode(digest.Encode())
+			canonical, err := digest.EncodeAs(algorithm.FormatCanonical)
 			require.NoError(t, err)
-			assert.Equal(t, digest, again)
+			assert.True(t, strings.HasPrefix(canonical, tc.prefix), canonical)
+
+			again, err := decoder.Decode(canonical)
+			require.NoError(t, err)
+			assert.True(t, again.Match(tc.password))
+			assert.Equal(t, digest.Describe(), again.Describe())
 		})
 	}
 }

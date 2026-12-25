@@ -6,11 +6,16 @@ import (
 	"math"
 
 	"github.com/go-crypt/crypt/algorithm"
+	"github.com/go-crypt/crypt/internal/origin"
 	"github.com/go-crypt/crypt/internal/validate"
 )
 
+type source = origin.Origin
+
 // Digest is a scrypt.Digest which handles scrypt hashes.
 type Digest struct {
+	source
+
 	variant Variant
 
 	ln, r, p int
@@ -54,12 +59,38 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	return subtle.ConstantTimeCompare(d.key, key) == 1, nil
 }
 
-// Encode returns the encoded form of this scrypt.Digest.
+// Encode returns the exact encoded digest this scrypt.Digest was decoded from. If it was not decoded this is the same as
+// using EncodeAs with algorithm.FormatCanonical.
 func (d *Digest) Encode() string {
+	return origin.Encode(d.source, d.canonical())
+}
+
+// EncodeAs returns the encoded form of this scrypt.Digest in a specific algorithm.Format. It returns an error which wraps
+// algorithm.ErrFormatUnsupported if this digest can't be represented in the format.
+func (d *Digest) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	native := algorithm.FormatMCF
+
+	if d.variant == VariantScrypt {
+		native = algorithm.FormatPHC
+	}
+
+	return origin.EncodeAs(d, d.source, format, native, AlgName, d.canonical())
+}
+
+func (d *Digest) canonical() string {
 	return d.variant.Encode(d.ln, d.r, d.p, d.salt, d.key)
 }
 
-// String returns the storable format of the scrypt.Digest encoded hash.
+// WithOrigin returns a copy of this Digest with the encoded digest it was decoded from. It's only for internal use.
+func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	c := *d
+
+	c.SetOrigin(encoded)
+
+	return &c
+}
+
+// String returns the same value as Encode.
 func (d *Digest) String() string {
 	return d.Encode()
 }

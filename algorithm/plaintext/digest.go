@@ -1,10 +1,13 @@
 package plaintext
 
 import (
+	"bytes"
 	"crypto/subtle"
 	"fmt"
+	"unicode/utf8"
 
 	"github.com/go-crypt/crypt/algorithm"
+	"github.com/go-crypt/crypt/internal/origin"
 )
 
 // NewDigest creates a new plaintext.Digest using the plaintext.Variant.
@@ -27,8 +30,12 @@ func NewBase64Digest(password string) (digest Digest) {
 	return digest
 }
 
+type source = origin.Origin
+
 // Digest is an algorithm.Digest which handles plaintext matching.
 type Digest struct {
+	source
+
 	variant Variant
 
 	key []byte
@@ -64,12 +71,38 @@ func (d *Digest) MatchBytesAdvanced(passwordBytes []byte) (match bool, err error
 	return subtle.ConstantTimeCompare(d.key, passwordBytes) == 1, nil
 }
 
-// Encode returns the encoded form of this plaintext.Digest.
+// Encode returns the exact encoded digest this plaintext.Digest was decoded from. If it was not decoded this is the same as
+// using EncodeAs with algorithm.FormatCanonical.
 func (d *Digest) Encode() string {
+	return origin.Encode(d.source, d.canonical())
+}
+
+// EncodeAs returns the encoded form of this plaintext.Digest in a specific algorithm.Format. It returns an error which wraps
+// algorithm.ErrFormatUnsupported if this digest can't be represented in the format.
+func (d *Digest) EncodeAs(format algorithm.Format) (encodedDigest string, err error) {
+	// The key is not encoded in this format, so it must be a value which is not changed by encoding/json or removed when it's
+	// stored as text.
+	if format == algorithm.FormatLDAP && utf8.Valid(d.key) && !bytes.ContainsAny(d.key, "\r\n") {
+		return "{CLEARTEXT}" + string(d.key), nil
+	}
+
+	return origin.EncodeAs(d, d.source, format, algorithm.FormatPHC, AlgName, d.canonical())
+}
+
+func (d *Digest) canonical() string {
 	return fmt.Sprintf(EncodingFmt, d.variant.Prefix(), d.variant.Encode(d.key))
 }
 
-// String returns the storable format of the plaintext.Digest encoded hash.
+// WithOrigin returns a copy of this Digest with the encoded digest it was decoded from. It's only for internal use.
+func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
+	c := *d
+
+	c.SetOrigin(encoded)
+
+	return &c
+}
+
+// String returns the same value as Encode.
 func (d *Digest) String() string {
 	return d.Encode()
 }
