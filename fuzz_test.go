@@ -53,6 +53,7 @@ var corpusDecode = []string{
 	"$2y$12$3XCpXfcQBjcbXFHTLcbFju0KNQ2ipfeNbcH8b7ZgIkXlbNkYbGDWm",
 	"$bcrypt-sha256$v=2,t=2b,r=12$3XCpXfcQBjcbXFHTLcbFju$AXNZ1B7NPTf7XyCqUKcvIUOB5eKKZ4C",
 	"$pbkdf2-sha256$100000$YmxhaGJsYWhibGFoYmxhaA$Rlt4rHrEcdEJA9FBAOtqE21NX2NDaCyR3xr0PJmg.dU",
+	"$pbkdf2-sha256$i=1000,l=32$mJW4Fvr6Ijs+gn7U2oqPaQ$5E+8wPszc1NxkuVh29UI1JBzo+YVrM+8BjbBllZHyxw",
 	"$scrypt$ln=16,r=8,p=1$YmxhaGJsYWhibGFoYmxhaA$Vt4rHrEcdEJ+A9FBAOtqE21NX2NDaCyR3xr0PJmg+dU",
 	"$5$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeyk",
 	"$6$rounds=1000$saltsalt$keykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeykeyke",
