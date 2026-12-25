@@ -17,6 +17,9 @@ const (
 	// AlgNameYescrypt is the name for this algorithm's yescrypt variant.
 	AlgNameYescrypt = "yescrypt"
 
+	// AlgNameGostYescrypt is the name for this algorithm's gost-yescrypt variant.
+	AlgNameGostYescrypt = "gost-yescrypt"
+
 	// KeyLengthMin is the minimum key length accepted.
 	KeyLengthMin = 1
 
@@ -66,6 +69,8 @@ const (
 	AlgIdentifier = AlgName
 
 	AlgIdentifierYescrypt = "y"
+
+	AlgIdentifierGostYescrypt = "gy"
 )
 
 const (
@@ -74,4 +79,13 @@ const (
 	oLN = "ln"
 
 	variantDefault = VariantScrypt
+
+	// keyLengthGostYescrypt is the only key length the gost-yescrypt variant can produce.
+	keyLengthGostYescrypt = 32
+
+	// saltLengthMaxGostYescrypt is the maximum salt length libxcrypt accepts.
+	saltLengthMaxGostYescrypt = 64
+
+	// settingMaxGostYescrypt is the maximum value of ln and r which is encoded as a single character.
+	settingMaxGostYescrypt = 48
 )

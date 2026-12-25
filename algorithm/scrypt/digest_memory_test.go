@@ -27,6 +27,8 @@ func TestDescribeMemoryIsWhatIsAllocated(t *testing.T) {
 		{VariantYescrypt, 12, 8, 1},
 		{VariantYescrypt, 4, 1, 1},
 		{VariantYescrypt, 1, 16384, 1},
+		{VariantGostYescrypt, 12, 8, 1},
+		{VariantGostYescrypt, 1, 48, 1},
 	}
 
 	for _, tc := range testCases {
