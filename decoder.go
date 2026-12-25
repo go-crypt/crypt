@@ -10,6 +10,7 @@ import (
 	"github.com/go-crypt/crypt/algorithm"
 	"github.com/go-crypt/crypt/algorithm/argon2"
 	"github.com/go-crypt/crypt/algorithm/bcrypt"
+	"github.com/go-crypt/crypt/algorithm/ldap"
 	"github.com/go-crypt/crypt/algorithm/md5crypt"
 	"github.com/go-crypt/crypt/algorithm/pbkdf2"
 	"github.com/go-crypt/crypt/algorithm/plaintext"
@@ -53,7 +54,7 @@ func NewDefaultDecoder() (d *Decoder, err error) {
 
 // NewDecoderAll is the same as NewDefaultDecoder but it also adds legacy and/or insecure decoders.
 //
-// Loaded Decoders (in addition to NewDefaultDecoder): plaintext, md5crypt, sha1crypt, unversioned bcrypt.
+// Loaded Decoders (in addition to NewDefaultDecoder): plaintext, md5crypt, sha1crypt, unversioned bcrypt, ldap.
 //
 // CRITICAL STABILITY NOTE: the decoders loaded via this function are not guaranteed to remain the same. It is strongly
 // recommended that users implementing this library use this or NewDecodersAll only as an example for building their own
@@ -84,6 +85,10 @@ func NewDecoderAll() (d *Decoder, err error) {
 
 	if err = bcrypt.RegisterDecoderUnversioned(d); err != nil {
 		return nil, fmt.Errorf("could not register the unversioned bcrypt decoder: %w", err)
+	}
+
+	if err = ldap.RegisterDecoder(d); err != nil {
+		return nil, fmt.Errorf("could not register the ldap decoder: %w", err)
 	}
 
 	return d, nil
@@ -171,7 +176,7 @@ func (d *Decoder) decode(encodedDigest string) (digest algorithm.Digest, err err
 	}
 
 	// The prefix of a digest in the LDAP {CRYPT} scheme must also be matched before it's converted to another format.
-	if unwrapped, ok := strings.CutPrefix(encodedDigest, StorageFormatPrefixLDAPCrypt); ok && strings.HasPrefix(unwrapped, encoding.DelimiterStr) {
+	if unwrapped, ok := cutPrefixFold(encodedDigest, StorageFormatPrefixLDAPCrypt); ok && strings.HasPrefix(unwrapped, encoding.DelimiterStr) {
 		if key, ok := d.matchPrefix(unwrapped); ok {
 			return d.decoders[key](unwrapped)
 		}
