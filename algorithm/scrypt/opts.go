@@ -86,7 +86,8 @@ func WithSaltLength(s int) Opt {
 }
 
 // WithLN sets the ln parameter (logN) of the resulting scrypt.Digest.
-// Minimum is 1, Maximum is 58. Default is 16.
+// Minimum is 1, Maximum is 58. Default is 16. The yescrypt and
+// gost-yescrypt variants have a maximum of 32.
 func WithLN(ln int) Opt {
 	return func(h *Hasher) (err error) {
 		if err = validate.Range(algorithm.ErrParameterInvalid, "iterations", ln, IterationsMin, IterationsMax); err != nil {

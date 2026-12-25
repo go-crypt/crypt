@@ -113,8 +113,8 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 
 	switch variant {
 	case VariantYescrypt, VariantGostYescrypt:
-		if _, decoded.ln, decoded.r, err = yescrypt.DecodeSetting([]byte(parts[0])); err != nil {
-			return nil, fmt.Errorf(algorithm.ErrFmtDigestDecode, AlgName, err)
+		if decoded.ln, decoded.r, err = decodeSettingYescrypt(variant, parts[0]); err != nil {
+			return nil, err
 		}
 
 		decoded.salt, decoded.key = yescrypt.Decode64([]byte(parts[1])), yescrypt.Decode64([]byte(parts[2]))
