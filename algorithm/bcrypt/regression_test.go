@@ -8,9 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	xbcrypt "github.com/go-crypt/x/bcrypt"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	xbcrypt "github.com/go-crypt/x/bcrypt"
 
 	"github.com/go-crypt/crypt/algorithm"
 )

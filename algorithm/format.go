@@ -47,7 +47,7 @@ func (f StandardFormat) Encode(digest Digest) (encodedDigest string, err error) 
 	return digest.EncodeAs(f)
 }
 
-// String implements fmt.Stringer.
+// String implements [fmt.Stringer].
 func (f StandardFormat) String() string {
 	switch f {
 	case FormatOriginal:

@@ -68,7 +68,7 @@ func NewVariant(identifier string) (variant Variant) {
 	return VariantNone
 }
 
-// String implements the fmt.Stringer returning a string representation of the ldap.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the ldap.Variant.
 func (v Variant) String() (variant string) {
 	switch v {
 	case VariantMD5:

@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestDecodeRejectsParametersItCannotHonour(t *testing.T) {
+func TestDecodeRejectsParametersItCannotHonor(t *testing.T) {
 	testCases := []struct {
 		name   string
 		digest string

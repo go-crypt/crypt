@@ -93,7 +93,7 @@ func (d *Digest) WithOrigin(encoded origin.Encoded) algorithm.Digest {
 	return &c
 }
 
-// String returns the storable format of the shacrypt.Digest hash utilizing fmt.Sprintf and shacrypt.EncodingFmt.
+// String returns the storable format of the shacrypt.Digest hash utilizing [fmt.Sprintf] and shacrypt.EncodingFmt.
 func (d *Digest) String() string {
 	return d.Encode()
 }
@@ -115,7 +115,7 @@ func (d *Digest) Describe() (description algorithm.Description) {
 		Variant:    d.variant.String(),
 		Identifier: d.variant.Prefix(),
 		Parameters: map[algorithm.Parameter]uint64{
-			algorithm.ParameterIterations: uint64(d.iterations),
+			algorithm.ParameterIterations: uint64(d.iterations), //nolint:gosec // G115: validated to be positive.
 		},
 		SaltLength: len(d.salt),
 		KeyLength:  len(d.key),

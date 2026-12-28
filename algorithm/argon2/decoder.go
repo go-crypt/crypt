@@ -109,7 +109,7 @@ func decoderParts(encodedDigest string) (variant Variant, parts []string, err er
 	return variant, parts[2:], nil
 }
 
-//nolint:gocyclo
+//nolint:gocyclo // Every parameter is checked in the order in which an error is reported.
 func decode(variant Variant, parts []string) (digest algorithm.Digest, err error) {
 	decoded := &Digest{
 		variant: variant,
@@ -140,7 +140,7 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 
 		switch param.Key {
 		case oV:
-			decoded.v = uint8(value)
+			decoded.v = uint8(value) //nolint:gosec // G115: parsed with the size of this field.
 
 			if decoded.v != argon2.Version {
 				return nil, fmt.Errorf("%w: version %d is supported but encoded hash is version %d", algorithm.ErrEncodedHashInvalidVersion, argon2.Version, decoded.v)
@@ -148,11 +148,11 @@ func decode(variant Variant, parts []string) (digest algorithm.Digest, err error
 		case oK:
 			break
 		case oM:
-			decoded.m = uint32(value)
+			decoded.m = uint32(value) //nolint:gosec // G115: parsed with the size of this field.
 		case oT:
-			decoded.t = uint32(value)
+			decoded.t = uint32(value) //nolint:gosec // G115: parsed with the size of this field.
 		case oP:
-			decoded.p = uint32(value)
+			decoded.p = uint32(value) //nolint:gosec // G115: parsed with the size of this field.
 		default:
 			return nil, fmt.Errorf("%w: option '%s' with value '%s' is unknown", algorithm.ErrEncodedHashInvalidOptionKey, param.Key, param.Value)
 		}

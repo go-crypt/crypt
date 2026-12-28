@@ -66,6 +66,5 @@ func TestBcryptOutputs(t *testing.T) {
 				assert.False(t, valid)
 			})
 		})
-
 	}
 }

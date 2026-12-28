@@ -37,7 +37,6 @@ func FuzzDecodeAndMatch(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, encodedDigest string) {
 		decoded, err := Decode(encodedDigest)
-
 		if err != nil {
 			return
 		}

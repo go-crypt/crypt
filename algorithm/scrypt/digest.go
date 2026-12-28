@@ -126,7 +126,7 @@ func (d *Digest) validate() (err error) {
 		return err
 	}
 
-	rp := uint64(d.r) * uint64(d.p)
+	rp := uint64(d.r) * uint64(d.p) //nolint:gosec // G115: validated to be positive.
 
 	if rp >= 1<<30 {
 		return fmt.Errorf("%w: parameters 'r' and 'p' must be less than %d when multiplied but they are '%d'", algorithm.ErrEncodedHashInvalidOptionValue, 1<<30, rp)
@@ -141,7 +141,7 @@ func (d *Digest) validate() (err error) {
 	nr := math.MaxInt / 128 / d.r
 
 	// This must not use the n method, as the value overflows an int on 32-bit platforms before it can be compared.
-	if n := uint64(1) << d.ln; n > uint64(nr) {
+	if n := uint64(1) << d.ln; n > uint64(nr) { //nolint:gosec // G115: validated to be positive.
 		return fmt.Errorf("%w: parameter '%s' when raised to the power of 2 must be less than or equal to %d (%d / r) but it is set to '%d' which is equal to '%d'", algorithm.ErrEncodedHashInvalidOptionValue, oLN, nr, math.MaxInt/128, d.ln, n)
 	}
 
@@ -165,10 +165,10 @@ func (d *Digest) Describe() (description algorithm.Description) {
 		Variant:    d.variant.String(),
 		Identifier: d.variant.Prefix(),
 		Parameters: map[algorithm.Parameter]uint64{
-			algorithm.ParameterCost:        uint64(d.ln),
+			algorithm.ParameterCost:        uint64(d.ln), //nolint:gosec // G115: validated to be positive.
 			algorithm.ParameterMemory:      d.memory(),
-			algorithm.ParameterBlockSize:   uint64(d.r),
-			algorithm.ParameterParallelism: uint64(d.p),
+			algorithm.ParameterBlockSize:   uint64(d.r), //nolint:gosec // G115: validated to be positive.
+			algorithm.ParameterParallelism: uint64(d.p), //nolint:gosec // G115: validated to be positive.
 		},
 		SaltLength: len(d.salt),
 		KeyLength:  len(d.key),
@@ -178,7 +178,7 @@ func (d *Digest) Describe() (description algorithm.Description) {
 // memory returns the memory used to compute the key in KiB rounded up. The validation ensures the value of N is not more
 // than an int can represent, and that the total can't overflow.
 func (d *Digest) memory() uint64 {
-	n, r, p := uint64(d.n()), uint64(d.r), uint64(d.p)
+	n, r, p := uint64(d.n()), uint64(d.r), uint64(d.p) //nolint:gosec // G115: validated to be positive.
 
 	// These are all in units of 128 bytes. The cost table has N elements with a size of r, and there are p blocks which also
 	// have a size of r.

@@ -73,10 +73,13 @@ const (
 )
 
 const (
+	// AlgIdentifier is the identifier used in encoded scrypt digests.
 	AlgIdentifier = AlgName
 
+	// AlgIdentifierYescrypt is the identifier used in encoded yescrypt variants of this algorithm.
 	AlgIdentifierYescrypt = "y"
 
+	// AlgIdentifierGostYescrypt is the identifier used in encoded gost-yescrypt variants of this algorithm.
 	AlgIdentifierGostYescrypt = "gy"
 )
 

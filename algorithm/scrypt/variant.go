@@ -33,15 +33,17 @@ const (
 	// VariantNone is the default variant of Scrypt.
 	VariantNone Variant = iota
 
+	// VariantScrypt is the variant which is standard scrypt.
 	VariantScrypt
 
+	// VariantYescrypt is the variant which is yescrypt.
 	VariantYescrypt
 
 	// VariantGostYescrypt is the variant which combines yescrypt with the GOST R 34.11-2012 hash function.
 	VariantGostYescrypt
 )
 
-// String implements the fmt.Stringer returning a string representation of the scrypt.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the scrypt.Variant.
 func (v Variant) String() (variant string) {
 	switch v {
 	case VariantScrypt:

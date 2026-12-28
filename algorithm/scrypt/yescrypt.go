@@ -43,7 +43,7 @@ func validateYescrypt(kind error, ln, r int) (err error) {
 	}
 
 	// This is a division as the size may be more than an integer can represent.
-	if maximum := memoryMaxYescrypt >> ln / 128; uint64(r) > maximum {
+	if maximum := memoryMaxYescrypt >> ln / 128; uint64(r) > maximum { //nolint:gosec // G115: validated to be positive above.
 		return fmt.Errorf("%w: parameter 'r' when parameter 'ln' is %d must be less than or equal to %d but it is set to '%d'", kind, ln, maximum, r)
 	}
 

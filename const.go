@@ -5,8 +5,9 @@
 package crypt
 
 import (
-	"github.com/go-crypt/crypt/internal/encoding"
 	"errors"
+
+	"github.com/go-crypt/crypt/internal/encoding"
 )
 
 const (

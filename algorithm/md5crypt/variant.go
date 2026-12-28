@@ -30,7 +30,7 @@ const (
 	VariantSun
 )
 
-// String implements the fmt.Stringer returning a string representation of the md5crypt.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the md5crypt.Variant.
 func (v Variant) String() (prefix string) {
 	switch v {
 	case VariantStandard:

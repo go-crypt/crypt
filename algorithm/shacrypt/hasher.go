@@ -14,7 +14,7 @@ import (
 	"github.com/go-crypt/crypt/internal/validate"
 )
 
-// New returns a *Hasher without any settings configured. This d to a SHA512 hash.Hash
+// New returns a *Hasher without any settings configured. This d to a SHA512 [hash.Hash]
 // with 1000000 iterations. These settings can be overridden with the methods with the With prefix.
 func New(opts ...Opt) (hasher *Hasher, err error) {
 	hasher = &Hasher{}
@@ -41,7 +41,7 @@ type Hasher struct {
 
 var _ algorithm.RehashChecker = (*Hasher)(nil)
 
-// NewSHA256 returns a *Hasher with the SHA256 hash.Hash which d to 1000000 iterations. These
+// NewSHA256 returns a *Hasher with the SHA256 [hash.Hash] which d to 1000000 iterations. These
 // settings can be overridden with the methods with the With prefix.
 func NewSHA256() (hasher *Hasher, err error) {
 	return New(
@@ -50,7 +50,7 @@ func NewSHA256() (hasher *Hasher, err error) {
 	)
 }
 
-// NewSHA512 returns a *Hasher with the SHA512 hash.Hash which d to 1000000 iterations. These
+// NewSHA512 returns a *Hasher with the SHA512 [hash.Hash] which d to 1000000 iterations. These
 // settings can be overridden with the methods with the With prefix.
 func NewSHA512() (hasher *Hasher, err error) {
 	return New(
@@ -162,7 +162,7 @@ func (h *Hasher) NeedsRehash(digest algorithm.Digest) (needed bool) {
 	return d.variant != c.variant || d.iterations != c.iterations || len(d.salt) != h.bytesSalt
 }
 
-func (h *Hasher) validate() (err error) {
+func (h *Hasher) validate() (err error) { //nolint:unparam // The same as the other algorithms, which do return an error.
 	h.defaults()
 
 	return nil

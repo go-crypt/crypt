@@ -137,7 +137,7 @@ func (d *Digest) Describe() (description algorithm.Description) {
 		Variant:    d.variant.String(),
 		Identifier: identifier,
 		Parameters: map[algorithm.Parameter]uint64{
-			algorithm.ParameterCost: uint64(d.iterations),
+			algorithm.ParameterCost: uint64(d.iterations), //nolint:gosec // G115: validated to be from 4 to 31.
 		},
 		SaltLength: len(d.salt),
 		KeyLength:  len(d.key),

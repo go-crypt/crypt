@@ -53,7 +53,7 @@ const (
 	VariantSHA512
 )
 
-// String implements the fmt.Stringer returning a string representation of the pbkdf2.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the pbkdf2.Variant.
 func (v Variant) String() (variant string) {
 	switch v {
 	case VariantSHA1:

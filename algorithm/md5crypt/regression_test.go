@@ -102,7 +102,7 @@ func TestSunVariantAppliesDefaultIterations(t *testing.T) {
 	assert.False(t, decoded.Match("incorrect"))
 }
 
-func TestSunVariantHonoursExplicitZeroIterations(t *testing.T) {
+func TestSunVariantHonorsExplicitZeroIterations(t *testing.T) {
 	hasher, err := New(WithVariant(VariantSun), WithIterations(0))
 	require.NoError(t, err)
 

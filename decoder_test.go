@@ -27,6 +27,7 @@ func TestDecoderIdentifiers(t *testing.T) {
 	assert.Equal(t, []string{"5", "6", "argon2id"}, identifiers)
 
 	identifiers[0] = "modified"
+
 	assert.Equal(t, []string{"5", "6", "argon2id"}, decoder.Identifiers())
 
 	decoder, err := NewDecoderAll()

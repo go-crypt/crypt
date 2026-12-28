@@ -75,7 +75,7 @@ type Digest = DigestOf[GlobalDecoder]
 type NullDigest = NullDigestOf[GlobalDecoder]
 
 // DigestOf is a decorator struct which wraps the algorithm.Digest and adds sql.Scanner/driver.Valuer,
-// encoding.TextMarshaler/encoding.TextUnmarshaler, and encoding.BinaryMarshaler/encoding.BinaryUnmarshaler
+// [encoding.TextMarshaler]/encoding.TextUnmarshaler, and [encoding.BinaryMarshaler]/encoding.BinaryUnmarshaler
 // implementations.
 //
 // The zero value of D is used to decode, so D should be a type which works without being initialized such as an empty
@@ -107,16 +107,16 @@ func (d DigestOf[D]) EncodeAs(format algorithm.Format) (encodedDigest string, er
 	return d.digest.EncodeAs(format)
 }
 
-// Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
+// Format implements [fmt.Formatter]. Every verb produces a redacted value so that the salt and key are not disclosed by
 // formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
 func (d DigestOf[D]) Format(state fmt.State, _ rune) {
 	_, _ = io.WriteString(state, redact(d.digest))
 }
 
-// LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
+// LogValue implements [slog.LogValuer]. The value is redacted in the same way as Format.
 //
-// This only applies when this is the value of an attribute. The slog.JSONHandler encodes anything containing it, such as a
-// struct or slice, with the encoding/json package which includes the encoded digest. Implement slog.LogValuer on a type
+// This only applies when this is the value of an attribute. The [slog.JSONHandler] encodes anything containing it, such as a
+// struct or slice, with the encoding/json package which includes the encoded digest. Implement [slog.LogValuer] on a type
 // containing this if it's logged.
 func (d DigestOf[D]) LogValue() slog.Value {
 	return slog.StringValue(redact(d.digest))
@@ -213,7 +213,7 @@ func (d *DigestOf[D]) Unwrap() algorithm.Digest {
 	return d.digest
 }
 
-// Value implements driver.Valuer.
+// Value implements [driver.Valuer].
 func (d DigestOf[D]) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return "", nil
@@ -244,7 +244,7 @@ func (d *DigestOf[D]) Scan(src any) (err error) {
 	}
 }
 
-// MarshalText implements encoding.TextMarshaler.
+// MarshalText implements [encoding.TextMarshaler].
 func (d DigestOf[D]) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return []byte(""), nil
@@ -259,7 +259,7 @@ func (d DigestOf[D]) MarshalText() (data []byte, err error) {
 	return []byte(encoded), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
+// UnmarshalText implements [encoding.TextUnmarshaler].
 func (d *DigestOf[D]) UnmarshalText(data []byte) (err error) {
 	if len(data) == 0 {
 		return fmt.Errorf("can't unmarhsal empty data to crypt.Digest")
@@ -276,12 +276,12 @@ func (d *DigestOf[D]) UnmarshalText(data []byte) (err error) {
 	return nil
 }
 
-// MarshalBinary implements encoding.BinaryMarshaler.
+// MarshalBinary implements [encoding.BinaryMarshaler].
 func (d DigestOf[D]) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
-// UnmarshalBinary implements encoding.BinaryUnmarshaler.
+// UnmarshalBinary implements [encoding.BinaryUnmarshaler].
 func (d *DigestOf[D]) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
 }
@@ -309,16 +309,16 @@ func (d NullDigestOf[D]) EncodeAs(format algorithm.Format) (encodedDigest string
 	return d.digest.EncodeAs(format)
 }
 
-// Format implements fmt.Formatter. Every verb produces a redacted value so that the salt and key are not disclosed by
+// Format implements [fmt.Formatter]. Every verb produces a redacted value so that the salt and key are not disclosed by
 // formatting this value or a struct containing it. Use Encode to obtain the encoded digest.
 func (d NullDigestOf[D]) Format(state fmt.State, _ rune) {
 	_, _ = io.WriteString(state, redact(d.digest))
 }
 
-// LogValue implements slog.LogValuer. The value is redacted in the same way as Format.
+// LogValue implements [slog.LogValuer]. The value is redacted in the same way as Format.
 //
-// This only applies when this is the value of an attribute. The slog.JSONHandler encodes anything containing it, such as a
-// struct or slice, with the encoding/json package which includes the encoded digest. Implement slog.LogValuer on a type
+// This only applies when this is the value of an attribute. The [slog.JSONHandler] encodes anything containing it, such as a
+// struct or slice, with the encoding/json package which includes the encoded digest. Implement [slog.LogValuer] on a type
 // containing this if it's logged.
 func (d NullDigestOf[D]) LogValue() slog.Value {
 	return slog.StringValue(redact(d.digest))
@@ -415,7 +415,7 @@ func (d *NullDigestOf[D]) Unwrap() algorithm.Digest {
 	return d.digest
 }
 
-// Value implements driver.Valuer.
+// Value implements [driver.Valuer].
 func (d NullDigestOf[D]) Value() (value driver.Value, err error) {
 	if d.digest == nil {
 		return nil, nil
@@ -460,7 +460,7 @@ func (d *NullDigestOf[D]) Scan(src any) (err error) {
 	}
 }
 
-// MarshalText implements encoding.TextMarshaler.
+// MarshalText implements [encoding.TextMarshaler].
 func (d NullDigestOf[D]) MarshalText() (data []byte, err error) {
 	if d.digest == nil {
 		return nil, nil
@@ -475,7 +475,7 @@ func (d NullDigestOf[D]) MarshalText() (data []byte, err error) {
 	return []byte(encoded), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
+// UnmarshalText implements [encoding.TextUnmarshaler].
 func (d *NullDigestOf[D]) UnmarshalText(data []byte) (err error) {
 	if len(data) == 0 {
 		d.digest = nil
@@ -494,12 +494,12 @@ func (d *NullDigestOf[D]) UnmarshalText(data []byte) (err error) {
 	return nil
 }
 
-// MarshalBinary implements encoding.BinaryMarshaler.
+// MarshalBinary implements [encoding.BinaryMarshaler].
 func (d NullDigestOf[D]) MarshalBinary() (data []byte, err error) {
 	return d.MarshalText()
 }
 
-// UnmarshalBinary implements encoding.BinaryUnmarshaler.
+// UnmarshalBinary implements [encoding.BinaryUnmarshaler].
 func (d *NullDigestOf[D]) UnmarshalBinary(data []byte) (err error) {
 	return d.UnmarshalText(data)
 }

@@ -319,10 +319,10 @@ func TestEncodeLDAPClearTextIsNotChangedByJSON(t *testing.T) {
 	for password, supported := range map[string]bool{"password": true, "pässwörd": true, "\xff\xfe": false, "a\nb": false} {
 		digest := plaintext.NewBase64Digest(password)
 
-		encoded, err := Encode(&digest, algorithm.FormatLDAP)
+		_, err := Encode(&digest, algorithm.FormatLDAP)
 		assert.Equal(t, supported, err == nil, "%q", password)
 
-		encoded, err = Encode(&digest, algorithm.FormatLDAP, algorithm.FormatCanonical)
+		encoded, err := Encode(&digest, algorithm.FormatLDAP, algorithm.FormatCanonical)
 		require.NoError(t, err)
 
 		data, err := json.Marshal(encoded)

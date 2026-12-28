@@ -41,7 +41,7 @@ var table = sync.OnceValue(func() (t *[8][256]uint64) {
 	return t
 })
 
-// New returns a new hash.Hash.
+// New returns a new [hash.Hash].
 func New() hash.Hash {
 	d := &digest{t: table()}
 
@@ -60,13 +60,13 @@ type digest struct {
 	n   int
 }
 
-// Size implements hash.Hash.
+// Size implements [hash.Hash].
 func (d *digest) Size() int { return Size }
 
-// BlockSize implements hash.Hash.
+// BlockSize implements [hash.Hash].
 func (d *digest) BlockSize() int { return BlockSize }
 
-// Reset implements hash.Hash.
+// Reset implements [hash.Hash].
 func (d *digest) Reset() {
 	for i := range d.h {
 		d.h[i] = 0x0101010101010101
@@ -75,7 +75,7 @@ func (d *digest) Reset() {
 	d.sum, d.length, d.n = block{}, 0, 0
 }
 
-// Write implements hash.Hash. It never returns an error.
+// Write implements [hash.Hash]. It never returns an error.
 func (d *digest) Write(p []byte) (n int, err error) {
 	n = len(p)
 
@@ -92,7 +92,7 @@ func (d *digest) Write(p []byte) (n int, err error) {
 	return n, nil
 }
 
-// Sum implements hash.Hash. It does not change the underlying state.
+// Sum implements [hash.Hash]. It does not change the underlying state.
 func (d *digest) Sum(in []byte) []byte {
 	f := *d
 
@@ -150,7 +150,7 @@ func (d *digest) lps(a, b *block) (out block) {
 		word := a[j] ^ b[j]
 
 		for i := range out {
-			out[i] ^= d.t[j][byte(word>>(8*i))]
+			out[i] ^= d.t[j][byte(word>>(8*i))] //nolint:gosec // G115: this selects a byte of the word.
 		}
 	}
 

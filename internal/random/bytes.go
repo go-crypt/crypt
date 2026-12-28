@@ -29,7 +29,7 @@ func CharSetBytes(n int, charset string) (bytes []byte, err error) {
 	}
 
 	for i, b := range bytes {
-		bytes[i] = charset[b%byte(len(charset))]
+		bytes[i] = charset[b%byte(len(charset))] //nolint:gosec // G115: the only charset has 64 characters.
 	}
 
 	return bytes, nil

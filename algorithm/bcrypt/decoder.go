@@ -117,6 +117,7 @@ func decoderParts(encodedDigest string) (variant Variant, parts []string, err er
 	return variant, parts[1:], nil
 }
 
+//nolint:gocyclo // Each variant has a format of its own, and splitting these would separate the checks.
 func decode(variant Variant, parts []string) (digest algorithm.Digest, err error) {
 	identifier := parts[0]
 	parts = parts[1:]

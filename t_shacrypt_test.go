@@ -67,6 +67,7 @@ func TestSHACRYPTOutputsMKPASSWD(t *testing.T) {
 			valid, err := CheckPassword(tc.expected, tc.have)
 
 			assert.Equal(t, tc.valid, valid)
+
 			if len(tc.err) == 0 {
 				assert.NoError(t, err)
 			} else {

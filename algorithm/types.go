@@ -100,7 +100,7 @@ type Decoder interface {
 	Decode(encodedDigest string) (digest Digest, err error)
 }
 
-// HashFunc is a function which returns a hash.Hash.
+// HashFunc is a function which returns a [hash.Hash].
 type HashFunc func() hash.Hash
 
 // UnwrapDigestAs unwraps the Digest using UnwrapDigest and returns the innermost Digest as the concrete pointer type
