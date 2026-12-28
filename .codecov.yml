@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+---
+codecov:
+  require_ci_to_pass: true
+
+comment:
+  layout: 'reach, diff, flags, files'
+  behavior: 'default'
+  require_changes: false
+
+coverage:
+  precision: 2
+  round: 'down'
+  range: '70...90'
+  status:
+    project:
+      default:
+        base: 'auto'
+        threshold: '1%'
+    patch:
+      default:
+        target: '90%'
+        threshold: '10%'
+
+# The profile names a file by its import path.
+fixes:
+  - 'github.com/go-crypt/crypt/::'
+...

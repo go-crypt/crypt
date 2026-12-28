@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package shacrypt
 
 import (
@@ -47,7 +51,7 @@ func WithVariantName(identifier string) Opt {
 	}
 }
 
-// WithSHA256 adjusts this Hasher to utilize the SHA256 hash.Hash.
+// WithSHA256 adjusts this Hasher to utilize the SHA256 [hash.Hash].
 func WithSHA256() Opt {
 	return func(h *Hasher) (err error) {
 		h.variant = VariantSHA256
@@ -56,7 +60,7 @@ func WithSHA256() Opt {
 	}
 }
 
-// WithSHA512 adjusts this Hasher to utilize the SHA512 hash.Hash.
+// WithSHA512 adjusts this Hasher to utilize the SHA512 [hash.Hash].
 func WithSHA512() Opt {
 	return func(h *Hasher) (err error) {
 		h.variant = VariantSHA512

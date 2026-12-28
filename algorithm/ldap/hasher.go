@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package ldap
 
 import (
@@ -30,8 +34,6 @@ type Hasher struct {
 
 	bytesSalt int
 }
-
-var _ algorithm.RehashChecker = (*Hasher)(nil)
 
 // WithOptions applies the provided functional options provided as a ldap.Opt to the ldap.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
@@ -113,3 +115,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

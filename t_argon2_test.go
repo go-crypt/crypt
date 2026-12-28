@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2024 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -42,6 +46,5 @@ func TestArgon2Outputs(t *testing.T) {
 				assert.False(t, valid)
 			})
 		})
-
 	}
 }

@@ -1,8 +1,11 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
 	"github.com/go-crypt/crypt/internal/encoding"
-	"errors"
 )
 
 const (
@@ -30,12 +33,4 @@ const (
 
 	// StorageFormatPrefixCiscoASA is the prefix of Cisco ASA digests, which are PBKDF2 with HMAC-SHA-512.
 	StorageFormatPrefixCiscoASA = "$sha512$"
-)
-
-var (
-	// ErrDigestNil is returned by the crypt.Digest matcher methods and Policy.Check when there is no algorithm.Digest.
-	ErrDigestNil = errors.New("crypt.Digest does not wrap an algorithm.Digest")
-
-	// ErrDigestPolicy is returned when a digest is not acceptable according to a Policy.
-	ErrDigestPolicy = errors.New("digest is not allowed by the policy")
 )

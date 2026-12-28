@@ -1,12 +1,17 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
 	"sync"
 	"testing"
 
-	"github.com/go-crypt/crypt/algorithm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/go-crypt/crypt/algorithm"
 )
 
 func TestDecodeIsSafeForConcurrentUse(t *testing.T) {

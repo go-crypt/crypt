@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package argon2
 
 import (
@@ -33,8 +37,6 @@ type Hasher struct {
 
 	d bool
 }
-
-var _ algorithm.RehashChecker = (*Hasher)(nil)
 
 // WithOptions applies the provided functional options provided as an argon2.Opt to the argon2.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
@@ -135,15 +137,15 @@ func (h *Hasher) hashWithSalt(passwordRaw string, salt []byte) (digest algorithm
 
 	d := &Digest{
 		variant: h.variant,
-		t:       uint32(h.t),
-		p:       uint32(h.p),
+		t:       uint32(h.t), //nolint:gosec // G115: the options limit this to less than 2^31.
+		p:       uint32(h.p), //nolint:gosec // G115: the options limit this to less than 2^31.
 		m:       h.m,
 		salt:    salt,
 	}
 
 	d.defaults()
 
-	d.key = d.variant.KeyFunc()(password, d.salt, d.t, d.m, d.p, uint32(h.k))
+	d.key = d.variant.KeyFunc()(password, d.salt, d.t, d.m, d.p, uint32(h.k)) //nolint:gosec // G115: the options limit this to less than 2^31.
 
 	return d, nil
 }
@@ -182,8 +184,8 @@ func (h *Hasher) NeedsRehash(digest algorithm.Digest) (needed bool) {
 
 	c := &Digest{
 		variant: h.variant,
-		t:       uint32(h.t),
-		p:       uint32(h.p),
+		t:       uint32(h.t), //nolint:gosec // G115: the options limit this to less than 2^31.
+		p:       uint32(h.p), //nolint:gosec // G115: the options limit this to less than 2^31.
 		m:       h.m,
 	}
 
@@ -206,7 +208,7 @@ func (h *Hasher) validate() (err error) {
 
 	// The parallelism and memory are validated using the values Digest.defaults will apply when they're unset,
 	// otherwise the memory could be rounded below the minimum for the parallelism and produce an undecodable digest.
-	p, m := uint32(h.p), h.m
+	p, m := uint32(h.p), h.m //nolint:gosec // G115: the options limit this to less than 2^31.
 
 	if p < ParallelismMin {
 		p = ParallelismDefault
@@ -240,3 +242,7 @@ func (h *Hasher) defaults() {
 		h.s = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

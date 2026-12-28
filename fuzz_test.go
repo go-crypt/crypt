@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -21,7 +25,6 @@ func FuzzDecode(f *testing.F) {
 	f.Fuzz(func(t *testing.T, encodedDigest string) {
 		for _, decode := range []algorithm.DecodeFunc{Decode, all.Decode} {
 			digest, err := decode(encodedDigest)
-
 			if err != nil {
 				if digest != nil {
 					t.Fatalf("Decode(%q) returned both a digest and the error %v", encodedDigest, err)

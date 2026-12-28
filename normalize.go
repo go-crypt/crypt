@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -13,7 +17,7 @@ var (
 	reAlgorithmPrefixPBKDF2 = regexp.MustCompile(`^\{(?P<identifier>(?i:PBKDF2(-SHA\d+)?))}(?P<remainder>\d+\$.*)$`)
 )
 
-// cutPrefixFold is the same as strings.CutPrefix except it ignores the case, as the names of the LDAP schemes are not case
+// cutPrefixFold is the same as [strings.CutPrefix] except it ignores the case, as the names of the LDAP schemes are not case
 // sensitive.
 func cutPrefixFold(s, prefix string) (after string, found bool) {
 	if len(s) < len(prefix) || !strings.EqualFold(s[:len(prefix)], prefix) {

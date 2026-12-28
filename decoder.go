@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -36,7 +40,7 @@ func NewDecoder() *Decoder {
 // Loaded Decoders: argon2, bcrypt, pbkdf2, scrypt, shacrypt.
 //
 // CRITICAL STABILITY NOTE: the decoders loaded via this function are not guaranteed to remain the same. It is strongly
-// recommended that users implementing this library use this or NewDecodersAll only as an example for building their own
+// recommended that users implementing this library use this or NewDecoderAll only as an example for building their own
 // decoder via NewDecoder instead which returns an empty decoder. It is much safer for security and stability to be
 // explicit in harmony with your specific use case. It is the responsibility of the implementer to determine which
 // password algorithms are sufficiently safe for their particular use case.
@@ -58,7 +62,7 @@ func NewDefaultDecoder() (d *Decoder, err error) {
 // Loaded Decoders (in addition to NewDefaultDecoder): plaintext, md5crypt, sha1crypt, unversioned bcrypt, ldap.
 //
 // CRITICAL STABILITY NOTE: the decoders loaded via this function are not guaranteed to remain the same. It is strongly
-// recommended that users implementing this library use this or NewDecodersAll only as an example for building their own
+// recommended that users implementing this library use this or NewDecoderAll only as an example for building their own
 // decoder via NewDecoder instead which returns an empty decoder. It is much safer for security and stability to be
 // explicit in harmony with your specific use case. It is the responsibility of the implementer to determine which
 // password algorithms are sufficiently safe for their particular use case.
@@ -118,7 +122,7 @@ func (d *Decoder) RegisterDecodeFunc(identifier string, decoder algorithm.Decode
 	return nil
 }
 
-// RegisterDecodePrefix registers a prefix which is matched by strings.HasPrefix.
+// RegisterDecodePrefix registers a prefix which is matched by [strings.HasPrefix].
 func (d *Decoder) RegisterDecodePrefix(prefix, identifier string) (err error) {
 	if d.decoders == nil {
 		return fmt.Errorf("no decoders are registered")

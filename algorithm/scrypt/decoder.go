@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -103,6 +107,7 @@ func decoderParts(encodedDigest string) (variant Variant, parts []string, err er
 	return variant, parts[2:], nil
 }
 
+//nolint:gocyclo // Each variant has a format of its own, and splitting these would separate the checks.
 func decode(variant Variant, parts []string) (digest algorithm.Digest, err error) {
 	decoded := &Digest{
 		variant: variant,

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package pbkdf2
 
 import (
@@ -49,7 +53,7 @@ const (
 	VariantSHA512
 )
 
-// String implements the fmt.Stringer returning a string representation of the pbkdf2.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the pbkdf2.Variant.
 func (v Variant) String() (variant string) {
 	switch v {
 	case VariantSHA1:

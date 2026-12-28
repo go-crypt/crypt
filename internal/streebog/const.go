@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package streebog
 
 // pi is the nonlinear bijection from RFC 6986 section 6.2.

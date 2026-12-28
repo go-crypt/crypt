@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package algorithm
 
 // Format encodes a Digest in a particular format. The StandardFormat values cover the common formats, and this can be
@@ -43,7 +47,7 @@ func (f StandardFormat) Encode(digest Digest) (encodedDigest string, err error) 
 	return digest.EncodeAs(f)
 }
 
-// String implements fmt.Stringer.
+// String implements [fmt.Stringer].
 func (f StandardFormat) String() string {
 	switch f {
 	case FormatOriginal:

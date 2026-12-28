@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -170,7 +174,7 @@ func TestHashWithSaltIsDeterministic(t *testing.T) {
 }
 
 // TestDigestWrapperRoundTrip asserts the crypt.Digest and crypt.NullDigest decorators preserve an encoded digest
-// across every serialisation interface they implement.
+// across every serialization interface they implement.
 func TestDigestWrapperRoundTrip(t *testing.T) {
 	hasher, err := argon2.New(argon2.WithProfileRFC9106LowMemory())
 	require.NoError(t, err)
@@ -184,7 +188,7 @@ func TestDigestWrapperRoundTrip(t *testing.T) {
 		digest, err := NewDigest(algDigest)
 		require.NoError(t, err)
 
-		assertSerialisationRoundTrip(t, digest, &Digest{}, encoded)
+		assertSerializationRoundTrip(t, digest, &Digest{}, encoded)
 
 		value, err := digest.Value()
 		require.NoError(t, err)
@@ -194,7 +198,7 @@ func TestDigestWrapperRoundTrip(t *testing.T) {
 	t.Run("NullDigest", func(t *testing.T) {
 		digest := NewNullDigest(algDigest)
 
-		assertSerialisationRoundTrip(t, digest, &NullDigest{}, encoded)
+		assertSerializationRoundTrip(t, digest, &NullDigest{}, encoded)
 
 		value, err := digest.Value()
 		require.NoError(t, err)
@@ -202,19 +206,19 @@ func TestDigestWrapperRoundTrip(t *testing.T) {
 	})
 }
 
-type digestSerialiser interface {
+type digestSerializer interface {
 	encoding.TextMarshaler
 	encoding.BinaryMarshaler
 	Encode() string
 }
 
-type digestDeserialiser interface {
+type digestDeserializer interface {
 	encoding.TextUnmarshaler
 	encoding.BinaryUnmarshaler
 	Encode() string
 }
 
-func assertSerialisationRoundTrip(t *testing.T, src digestSerialiser, dst digestDeserialiser, encoded string) {
+func assertSerializationRoundTrip(t *testing.T, src digestSerializer, dst digestDeserializer, encoded string) {
 	t.Helper()
 
 	t.Run("Text", func(t *testing.T) {

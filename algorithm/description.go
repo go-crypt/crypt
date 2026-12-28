@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package algorithm
 
 // Parameter is the name of a cost parameter reported in a Description.

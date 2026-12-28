@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -26,10 +30,12 @@ func New(opts ...Opt) (hasher *Hasher, err error) {
 	return hasher, nil
 }
 
+// NewScrypt returns a new scrypt.Hasher which uses scrypt.VariantScrypt.
 func NewScrypt(opts ...Opt) (hasher *Hasher, err error) {
 	return New(append([]Opt{WithVariant(VariantScrypt)}, opts...)...)
 }
 
+// NewYescrypt returns a new scrypt.Hasher which uses scrypt.VariantYescrypt.
 func NewYescrypt(opts ...Opt) (hasher *Hasher, err error) {
 	return New(append([]Opt{WithVariant(VariantYescrypt)}, opts...)...)
 }
@@ -47,8 +53,6 @@ type Hasher struct {
 
 	d bool
 }
-
-var _ algorithm.RehashChecker = (*Hasher)(nil)
 
 // WithOptions defines the options for this scrypt.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
@@ -189,7 +193,7 @@ func (h *Hasher) validate() (err error) {
 		}
 	}
 
-	rp := uint64(d.r) * uint64(d.p)
+	rp := uint64(d.r) * uint64(d.p) //nolint:gosec // G115: validated to be positive.
 
 	if rp >= 1<<30 {
 		return fmt.Errorf("%w: parameters 'r' and 'p' must be less than %d when multiplied but they are '%d'", algorithm.ErrParameterInvalid, 1<<30, rp)
@@ -203,7 +207,7 @@ func (h *Hasher) validate() (err error) {
 
 	nr := math.MaxInt / 128 / d.r
 
-	if n := uint64(1) << d.ln; n > uint64(nr) {
+	if n := uint64(1) << d.ln; n > uint64(nr) { //nolint:gosec // G115: validated to be positive.
 		return fmt.Errorf("%w: parameter 'ln' when raised to the power of 2 must be less than or equal to %d (%d / r) but it is set to '%d' which is equal to '%d'", algorithm.ErrParameterInvalid, nr, math.MaxInt/128, d.ln, n)
 	}
 
@@ -235,3 +239,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

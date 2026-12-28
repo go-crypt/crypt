@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package bcrypt
 
 import (
@@ -35,7 +39,7 @@ const (
 	VariantSHA256
 )
 
-// String implements the fmt.Stringer returning a string representation of the bcrypt.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the bcrypt.Variant.
 func (v Variant) String() (name string) {
 	switch v {
 	case VariantStandard:

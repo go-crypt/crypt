@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -34,7 +38,7 @@ func (f Format) Encode(digest algorithm.Digest) (encodedDigest string, err error
 	return "", fmt.Errorf("%w: the digest can't be represented in the %s format", algorithm.ErrFormatUnsupported, f)
 }
 
-// String implements fmt.Stringer.
+// String implements [fmt.Stringer].
 func (f Format) String() string {
 	switch f {
 	case FormatCiscoType9:

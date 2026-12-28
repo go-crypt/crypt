@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package plaintext
 
 import (
@@ -23,8 +27,6 @@ func New(opts ...Opt) (hasher *Hasher, err error) {
 type Hasher struct {
 	variant Variant
 }
-
-var _ algorithm.RehashChecker = (*Hasher)(nil)
 
 // WithOptions applies the provided functional options provided as an plaintext.Opt to the plaintext.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
@@ -81,3 +83,7 @@ func (h *Hasher) MustHash(password string) (hashed algorithm.Digest) {
 		return d
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

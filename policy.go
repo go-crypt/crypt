@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -36,7 +40,7 @@ type PolicyRule struct {
 	KeyLength PolicyRange
 }
 
-// PolicyRange is an inclusive range. The zero value only contains 0, use math.MaxUint64 as the Max for a range which
+// PolicyRange is an inclusive range. The zero value only contains 0, use [math.MaxUint64] as the Max for a range which
 // intentionally has no upper limit.
 type PolicyRange struct {
 	Min, Max uint64
@@ -82,11 +86,11 @@ func (r PolicyRule) check(description algorithm.Description) (err error) {
 		}
 	}
 
-	if err = r.SaltLength.check(r.Algorithm, "salt length", uint64(description.SaltLength)); err != nil {
+	if err = r.SaltLength.check(r.Algorithm, "salt length", uint64(description.SaltLength)); err != nil { //nolint:gosec // G115: a length is never negative.
 		return err
 	}
 
-	return r.KeyLength.check(r.Algorithm, "key length", uint64(description.KeyLength))
+	return r.KeyLength.check(r.Algorithm, "key length", uint64(description.KeyLength)) //nolint:gosec // G115: a length is never negative.
 }
 
 func (r PolicyRange) check(name, property string, value uint64) (err error) {

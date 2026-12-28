@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package encoding
 
 import (
@@ -12,7 +16,7 @@ type Parameter struct {
 	Value string
 }
 
-// Int converts the Value to an int using strconv.Atoi.
+// Int converts the Value to an int using [strconv.Atoi].
 func (p Parameter) Int() (int, error) {
 	return strconv.Atoi(p.Value)
 }

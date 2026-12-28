@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -101,7 +105,7 @@ func WithLN(ln int) Opt {
 }
 
 // WithR sets the r parameter (block size) of the resulting scrypt.Digest.
-// Minimum is 1, Maximum is math.MaxInt / 256. Default is 8.
+// Minimum is 1, Maximum is [math.MaxInt] / 256. Default is 8.
 func WithR(r int) Opt {
 	return func(h *Hasher) (err error) {
 		if err = validate.Range(algorithm.ErrParameterInvalid, "block size", r, BlockSizeMin, BlockSizeMax); err != nil {

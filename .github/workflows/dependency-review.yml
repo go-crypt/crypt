@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+---
 name: 'Dependency Review'
 on:
   pull_request:
@@ -11,6 +16,8 @@ permissions:
 jobs:
   dependency-review:
     name: 'Dependency Review'
+    # The pull request has had this. A job which is skipped counts as passed when it is a required check.
+    if: github.event_name != 'merge_group'
     runs-on: 'ubuntu-latest'
     steps:
       - name: 'Harden Runner'
@@ -19,5 +26,8 @@ jobs:
           egress-policy: 'audit'
       - name: 'Checkout Repository'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: 'Dependency Review'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+...

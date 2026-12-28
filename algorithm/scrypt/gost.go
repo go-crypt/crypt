@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -16,7 +20,7 @@ import (
 //
 //	HMAC_GOSTR3411_2012_256(HMAC_GOSTR3411_2012_256(GOST2012_256(K), S), yescrypt(K, S))
 func keyGostYescrypt(password, salt []byte, n, r, p, keyLen int) (key []byte, err error) {
-	ln := bits.Len(uint(n)) - 1 //nolint:gosec
+	ln := bits.Len(uint(n)) - 1
 
 	if err = validateGostYescrypt(algorithm.ErrParameterInvalid, ln, r, p, keyLen); err != nil {
 		return nil, err

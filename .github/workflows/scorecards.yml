@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+---
 name: 'Scorecard'
 on:
   branch_protection_rule: {}
@@ -6,7 +11,7 @@ on:
   push:
     branches:
       - 'master'
-permissions: 'read-all'
+permissions: {}
 jobs:
   analysis:
     name: 'Analysis'
@@ -41,3 +46,4 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: 'results.sarif'
+...

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package md5crypt
 
 // NewVariant converts an identifier string to a md5crypt.Variant.
@@ -26,7 +30,7 @@ const (
 	VariantSun
 )
 
-// String implements the fmt.Stringer returning a string representation of the md5crypt.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the md5crypt.Variant.
 func (v Variant) String() (prefix string) {
 	switch v {
 	case VariantStandard:

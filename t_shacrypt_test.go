@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2024 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package crypt
 
 import (
@@ -63,6 +67,7 @@ func TestSHACRYPTOutputsMKPASSWD(t *testing.T) {
 			valid, err := CheckPassword(tc.expected, tc.have)
 
 			assert.Equal(t, tc.valid, valid)
+
 			if len(tc.err) == 0 {
 				assert.NoError(t, err)
 			} else {

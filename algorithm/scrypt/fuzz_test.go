@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (
@@ -33,7 +37,6 @@ func FuzzDecodeAndMatch(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, encodedDigest string) {
 		decoded, err := Decode(encodedDigest)
-
 		if err != nil {
 			return
 		}

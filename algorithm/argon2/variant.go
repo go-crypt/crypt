@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package argon2
 
 import (
@@ -35,7 +39,7 @@ const (
 	VariantID
 )
 
-// String implements the fmt.Stringer returning a string representation of the argon2.Variant.
+// String implements the [fmt.Stringer] returning a string representation of the argon2.Variant.
 func (v Variant) String() string {
 	return v.Prefix()
 }

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Crypt Gopher</title>
+  <desc id="desc">A Go gopher with a chef's hat in front of a shield, shaking salt over a password which comes out as a scrambled digest.</desc>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2fae84"/>
+      <stop offset="1" stop-color="#0c4a3e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.5">
+      <stop offset="0" stop-color="#a8f5d6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#a8f5d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb84a"/>
+      <stop offset="1" stop-color="#e2861a"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9be3f2"/>
+      <stop offset="1" stop-color="#5ec4dc"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8d9aa8"/>
+      <stop offset="0.5" stop-color="#eef3f8"/>
+      <stop offset="1" stop-color="#9aa7b5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- shield -->
+  <path d="M256 24C330 58 400 64 456 64V250C456 370 370 440 256 488C142 440 56 370 56 250V64C112 64 182 58 256 24Z" fill="url(#shield)" stroke="#06291f" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M256 24C330 58 400 64 456 64V250C456 370 370 440 256 488C142 440 56 370 56 250V64C112 64 182 58 256 24Z" fill="none" stroke="#a9f0d6" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="210" rx="190" ry="170" fill="url(#glow)"/>
+
+  <g stroke="#16323a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ears -->
+    <circle cx="172" cy="150" r="22" fill="url(#fur)"/>
+    <circle cx="340" cy="150" r="22" fill="url(#fur)"/>
+    <circle cx="172" cy="150" r="10" fill="#4aa9c1" stroke="none"/>
+    <circle cx="340" cy="150" r="10" fill="#4aa9c1" stroke="none"/>
+
+    <!-- body -->
+    <path d="M256 116C336 116 360 170 362 250L366 380C368 430 320 450 256 450C192 450 144 430 146 380L150 250C152 170 176 116 256 116Z" fill="url(#fur)"/>
+
+    <!-- chef's hat -->
+    <path d="M196 134C188 118 184 108 182 98C158 90 160 56 190 56C200 30 236 26 256 42C276 26 312 30 322 56C352 56 354 90 330 98C328 108 324 118 316 134Q256 116 196 134Z" fill="#fff"/>
+    <path d="M187 108Q256 88 325 108" fill="none" stroke="#b9c6d3" stroke-width="4"/>
+    <path d="M222 60C226 70 226 78 224 86M290 60C286 70 286 78 288 86" fill="none" stroke="#b9c6d3" stroke-width="4"/>
+
+    <!-- eyes -->
+    <circle cx="206" cy="200" r="40" fill="#fff"/>
+    <circle cx="306" cy="200" r="40" fill="#fff"/>
+    <circle cx="222" cy="208" r="15" fill="#16323a" stroke="none"/>
+    <circle cx="322" cy="208" r="15" fill="#16323a" stroke="none"/>
+    <circle cx="227" cy="203" r="5" fill="#fff" stroke="none"/>
+    <circle cx="327" cy="203" r="5" fill="#fff" stroke="none"/>
+
+    <!-- cheeks -->
+    <ellipse cx="178" cy="258" rx="16" ry="9" fill="#ff8fa3" opacity="0.45" stroke="none"/>
+    <ellipse cx="334" cy="258" rx="16" ry="9" fill="#ff8fa3" opacity="0.45" stroke="none"/>
+
+    <!-- snout, teeth, nose -->
+    <path d="M246 268h20v18a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4Z" fill="#fff"/>
+    <path d="M256 270v18" stroke-width="3"/>
+    <ellipse cx="256" cy="258" rx="36" ry="22" fill="#f6d2a2"/>
+    <ellipse cx="256" cy="246" rx="15" ry="10" fill="#3b2a20"/>
+
+    <!-- right arm holding the salt shaker -->
+    <path d="M346 344C412 344 446 280 444 178" fill="none" stroke="#16323a" stroke-width="32"/>
+    <path d="M346 344C412 344 446 280 444 178" fill="none" stroke="#6fcbe0" stroke-width="22"/>
+
+    <!-- card: a password, and the digest it becomes -->
+    <rect x="186" y="306" width="180" height="112" rx="10" fill="#fff"/>
+    <rect x="198" y="317" width="156" height="30" rx="8" fill="#e8eef4" stroke-width="4"/>
+    <g fill="#16323a" stroke="none">
+      <circle cx="222" cy="332" r="7"/><circle cx="244" cy="332" r="7"/><circle cx="266" cy="332" r="7"/><circle cx="288" cy="332" r="7"/><circle cx="310" cy="332" r="7"/><circle cx="332" cy="332" r="7"/>
+    </g>
+    <g stroke-width="4">
+      <g transform="translate(225 380) rotate(-14)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#ffcf5c"/><path d="M6 -6C2 -10 -6 -8 -5 -3C-4 1 5 -1 5 4C5 9 -4 9 -7 5M0 -11V11" fill="none" stroke-width="3.500"/></g>
+      <g transform="translate(263 386) rotate(11)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#ff8a76"/><path d="M-3 -9L-6 9M6 -9L3 9M-9 -3H9M-9 4H9" fill="none" stroke-width="3.500"/></g>
+      <g transform="translate(301 379) rotate(-8)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#b79bff"/><path d="M-7 -7L7 7M7 -7L-7 7" fill="none" stroke-width="3.500"/></g>
+      <g transform="translate(339 385) rotate(16)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#7fdc9f"/><path d="M-7 -8H7L-3 9" fill="none" stroke-width="3.500"/></g>
+    </g>
+
+    <!-- left arm holding the card -->
+    <path d="M166 296C146 326 150 362 180 374" fill="none" stroke="#16323a" stroke-width="32"/>
+    <path d="M166 296C146 326 150 362 180 374" fill="none" stroke="#6fcbe0" stroke-width="22"/>
+    <circle cx="186" cy="376" r="14" fill="#f6d2a2"/>
+
+    <!-- salt shaker, upside down -->
+    <g transform="translate(410 136) rotate(204) scale(1.150)">
+      <path d="M-22 -10H22L30 48Q30 54 24 54H-24Q-30 54 -30 48Z" fill="#d6f1fb"/>
+      <path d="M-20 -8H20L25 26Q8 18 -4 27T-25 26Z" fill="#fff" stroke="none"/>
+      <path d="M-22 -10H22L30 48Q30 54 24 54H-24Q-30 54 -30 48Z" fill="none"/>
+      <path d="M-25 -10V-20C-25 -46 25 -46 25 -20V-10Z" fill="url(#metal)"/>
+      <g fill="#16323a" stroke="none"><circle cx="-11" cy="-27" r="3.500"/><circle cx="0" cy="-31" r="3.500"/><circle cx="11" cy="-27" r="3.500"/></g>
+    </g>
+    <circle cx="444" cy="164" r="16" fill="#f6d2a2"/>
+
+    <!-- salt -->
+    <g fill="#fff" stroke-width="2.500">
+      <rect x="380" y="192" width="10" height="10" rx="2" transform="rotate(20 385 197)"/>
+      <rect x="396" y="206" width="10" height="10" rx="2" transform="rotate(-12 401 211)"/>
+      <rect x="370" y="218" width="10" height="10" rx="2" transform="rotate(38 375 223)"/>
+      <rect x="386" y="234" width="10" height="10" rx="2" transform="rotate(8 391 239)"/>
+      <rect x="372" y="252" width="10" height="10" rx="2" transform="rotate(-24 377 257)"/>
+      <rect x="346" y="290" width="10" height="10" rx="2" transform="rotate(30 351 295)"/>
+      <rect x="364" y="280" width="10" height="10" rx="2" transform="rotate(12 369 285)"/>
+    </g>
+  </g>
+
+  <!-- ribbon -->
+  <g stroke="#6b3a08" stroke-width="5" stroke-linejoin="round">
+    <path d="M100 430L52 438L74 462L56 488L116 478Z" fill="#b9660f"/>
+    <path d="M412 430L460 438L438 462L456 488L396 478Z" fill="#b9660f"/>
+    <path d="M96 424Q256 454 416 424V470Q256 500 96 470Z" fill="url(#ribbon)"/>
+  </g>
+  <path d="M104 432Q256 461 408 432" fill="none" stroke="#ffe3b0" stroke-width="2" opacity="0.8"/>
+  <!-- CRYPT, as paths so that it does not depend on a font -->
+  <g fill="none" stroke="#3a1d02" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M187 455C181 447 167 449 167 460C167 471 181 474 187 467"/>
+    <path d="M208 474V453H218C227 453 227 465 218 465H208M217 465L226 475"/>
+    <path d="M247 455L256 466L265 455M256 466V477"/>
+    <path d="M288 475V454H298C308 454 308 467 298 467H288"/>
+    <path d="M326 452H346M336 452V473"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#fff3b0">
+    <path d="M482 66l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+    <path d="M96 130l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#d6ffee"/>
+    <path d="M112 320l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#d6ffee"/>
+  </g>
+</svg>

@@ -10,16 +10,19 @@
   ],
   "ignorePresets": [
     ":combinePatchMinorReleases",
+    ":ignoreModulesAndTests",
     ":prHourlyLimit2",
     ":semanticPrefixFixDepsChoreOthers"
+  ],
+  "ignorePaths": [
+    "**/testdata/**"
   ],
   "enabledManagers": [
     "gomod",
     "github-actions"
   ],
   "postUpdateOptions": [
-    "gomodTidy",
-    "gomodMassage"
+    "gomodTidy"
   ],
   "branchPrefix": "renovate-",
   "rebaseWhen": "conflicted",

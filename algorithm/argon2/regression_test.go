@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package argon2
 
 import (
@@ -8,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestDecodeRejectsParametersItCannotHonour(t *testing.T) {
+func TestDecodeRejectsParametersItCannotHonor(t *testing.T) {
 	testCases := []struct {
 		name   string
 		digest string
