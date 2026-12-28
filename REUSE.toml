@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+version = 1
+
+SPDX-PackageName = "go-crypt"
+SPDX-PackageSupplier = "The go-crypt Authors"
+SPDX-PackageDownloadLocation = "https://github.com/go-crypt/crypt"
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+
+[[annotations]]
+path = [".github/assets/**", ".renovaterc", "go.sum"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The go-crypt Authors"
+SPDX-License-Identifier = "MIT"

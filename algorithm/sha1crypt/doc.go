@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 // Package sha1crypt provides helpful abstractions for an implementation of crypt (SHA1) and implements
 // github.com/go-crypt/crypt interfaces.
 //

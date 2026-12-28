@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2025 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package scrypt
 
 import (

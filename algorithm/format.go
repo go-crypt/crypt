@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package algorithm
 
 // Format encodes a Digest in a particular format. The StandardFormat values cover the common formats, and this can be

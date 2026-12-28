@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2022 The go-crypt Authors
+//
+// SPDX-License-Identifier: MIT
+
 package md5crypt
 
 // NewVariant converts an identifier string to a md5crypt.Variant.
