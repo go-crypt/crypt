@@ -39,8 +39,6 @@ type Hasher struct {
 	d bool
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // NewSHA256 returns a *Hasher with the SHA256 [hash.Hash] which d to 1000000 iterations. These
 // settings can be overridden with the methods with the With prefix.
 func NewSHA256() (hasher *Hasher, err error) {
@@ -179,3 +177,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

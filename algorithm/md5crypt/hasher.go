@@ -41,8 +41,6 @@ type Hasher struct {
 	d bool
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions applies the provided functional options provided as a md5crypt.Opt to the md5crypt.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -167,3 +165,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

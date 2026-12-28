@@ -54,8 +54,6 @@ type Hasher struct {
 	d bool
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions defines the options for this scrypt.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -241,3 +239,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

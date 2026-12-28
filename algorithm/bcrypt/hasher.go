@@ -41,8 +41,6 @@ type Hasher struct {
 	iterations int
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions applies the provided functional options provided as an bcrypt.Opt to the bcrypt.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -159,3 +157,7 @@ func (h *Hasher) NeedsRehash(digest algorithm.Digest) (needed bool) {
 func (h *Hasher) validate() (err error) {
 	return nil
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

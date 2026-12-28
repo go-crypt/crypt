@@ -38,8 +38,6 @@ type Hasher struct {
 	d bool
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions applies the provided functional options provided as an argon2.Opt to the argon2.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -244,3 +242,7 @@ func (h *Hasher) defaults() {
 		h.s = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

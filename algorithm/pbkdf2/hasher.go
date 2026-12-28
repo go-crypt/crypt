@@ -63,8 +63,6 @@ type Hasher struct {
 	d bool
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions applies the provided functional options provided as a pbkdf2.Opt to the pbkdf2.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -199,3 +197,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)

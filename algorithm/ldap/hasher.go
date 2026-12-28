@@ -35,8 +35,6 @@ type Hasher struct {
 	bytesSalt int
 }
 
-var _ algorithm.RehashChecker = (*Hasher)(nil)
-
 // WithOptions applies the provided functional options provided as a ldap.Opt to the ldap.Hasher.
 func (h *Hasher) WithOptions(opts ...Opt) (err error) {
 	return algorithm.ApplyOptions(h, opts...)
@@ -117,3 +115,7 @@ func (h *Hasher) defaults() {
 		h.bytesSalt = algorithm.SaltLengthDefault
 	}
 }
+
+var (
+	_ algorithm.RehashChecker = (*Hasher)(nil)
+)
