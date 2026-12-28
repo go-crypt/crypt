@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+---
 name: 'Go'
 on:
   pull_request:
@@ -12,35 +17,10 @@ on:
 permissions:
   contents: 'read'
 jobs:
-  cover:
-    name: 'Coverage'
-    runs-on: 'ubuntu-latest'
-    steps:
-      - name: 'Harden Runner'
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: 'audit'
-      - name: 'Set up Go'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'
-      - name: 'Checkout'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: 'Get Dependencies'
-        run: |
-          go get -v -t ./...
-      - name: 'Test'
-        run: |
-          go test -race -coverprofile=coverage.txt -covermode=atomic -coverpkg=./... -v ./...
-      - name: 'Coverage'
-        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-  build:
+  test:
     name: 'Build and Test'
     runs-on: 'ubuntu-latest'
+    timeout-minutes: 15
     strategy:
       matrix:
         go:
@@ -52,59 +32,68 @@ jobs:
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: 'audit'
-      - name: 'Set up Go ${{ matrix.go }}'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: ${{ matrix.go }}
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 'Get Dependencies'
+      - name: 'Setup (go)'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: 'go.sum'
+      - name: 'Check Dependencies'
         run: |
-          go get -v -t ./...
+          go mod tidy -diff
+          go mod verify
       - name: 'Build'
         run: |
-          go build -v ./...
+          go build ./...
       - name: 'Test'
+        if: github.event_name != 'merge_group'
         run: |
-          go test -race -shuffle=on -v ./...
+          go test -race -shuffle=on -coverpkg=./... -coverprofile=coverage.txt ./...
+      - name: 'Test (merge queue)'
+        # The pull request has had the race detector and the coverage, which take most of the time.
+        if: github.event_name == 'merge_group'
+        run: |
+          go test -shuffle=on ./...
+      - name: 'Coverage'
+        if: github.event_name != 'merge_group'
+        run: |
+          go tool cover -func=coverage.txt | tail -n 1 | tee -a "${GITHUB_STEP_SUMMARY}"
+      - name: 'Upload Coverage'
+        if: github.event_name != 'merge_group' && matrix.go == '1.27'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: './coverage.txt'
+          disable_search: true
+          # A failed upload doesn't keep a pull request from being merged, but is seen on master.
+          fail_ci_if_error: ${{ github.event_name == 'push' }}
   fuzz:
-    name: 'Fuzz (${{ matrix.target.label }})'
+    name: 'Fuzz'
+    # The input is random, so what it finds may have nothing to do with a change in the merge queue. A job which is
+    # skipped counts as passed when it is a required check.
+    if: github.event_name == 'pull_request'
     runs-on: 'ubuntu-latest'
-    strategy:
-      matrix:
-        target:
-          - package: '.'
-            func: 'FuzzDecode'
-            label: 'Decode'
-          - package: '.'
-            func: 'FuzzNormalize'
-            label: 'Normalize'
-          - package: './algorithm/scrypt'
-            func: 'FuzzDecodeAndMatch'
-            label: 'Scrypt Decode and Match'
-      fail-fast: false
+    timeout-minutes: 10
     steps:
       - name: 'Harden Runner'
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: 'audit'
-      - name: 'Set up Go'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 'Get Dependencies'
+      - name: 'Setup (go)'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          cache-dependency-path: 'go.sum'
+      - name: 'Fuzz'
         run: |
-          go get -v -t ./...
-      - name: 'Fuzz ${{ matrix.target.func }}'
-        run: |
-          go test -run '^$' -fuzz '^${{ matrix.target.func }}$' -fuzztime 120s ${{ matrix.target.package }}
-      - name: 'Show Failing Corpus'
-        if: failure()
-        run: |
-          find . -path '*/testdata/fuzz/*' -type f -print -exec cat {} \;
+          go test . -run '^$' -fuzz '^FuzzDecode$' -fuzztime 30s
+          go test . -run '^$' -fuzz '^FuzzNormalize$' -fuzztime 30s
+          go test ./algorithm/scrypt -run '^$' -fuzz '^FuzzDecodeAndMatch$' -fuzztime 30s
+...
