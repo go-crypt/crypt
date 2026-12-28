@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+^.git\/
+^.claude\/
+^.github\/workflows\/.*\.yml
+^.idea\/
+^graphify-out\/
+^.*_test\.go$
+^specs\/
+^test\/fixtures\/

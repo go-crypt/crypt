@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The go-crypt Authors
+#
+# SPDX-License-Identifier: MIT
+
+[default]
+locale = "en-us"
+extend-ignore-re = [
+    # reuse annotate flag
+    "--skip-unrecognised",
+    # shell shebang pattern
+    "\\(ba\\|da\\|a\\|k\\|z\\)\\?sh",
+    # An encoded digest, which has a salt and a key in Base64
+    "[$}][0-9a-z-]*\\$[0-9A-Za-z./+=,$-]{8,}",
+]
+
+[default.extend-words]
+# GOST R 34.11-2012, the hash function of gost-yescrypt
+gost = "gost"
+
+[files]
+ignore-hidden = false
+extend-exclude = [".git/", ".claude/", "graphify-out/", "specs/", "test/fixtures/", "go.sum"]
